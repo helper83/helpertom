@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.237 (2026-11-29): 설치 안내 배너 — 구글 플레이 헬퍼탐 앱(com.helper83.*)에서 열린 화면에는 "Chrome으로 열기" 안내를 띄우지 않음 -->
 <!-- v12.236 (2026-11-29): 설치 안내 배너 추가 — 인앱 브라우저·커스텀 탭에서 Chrome으로 열기 유도, 안드로이드 Chrome 설치 버튼, iOS 홈 화면 추가 안내(설치형 앱에서는 표시 안 함, 나중에=7일 숨김). manifest·sw.js 변경 없음 -->
 <!-- v12.235 (2026-11-29): 퍼즐 인증 배지를 "내 배지"에서 "내 퍼즐"로 이동 — 내 퍼즐에 [진행 중인 퍼즐]·[퍼즐 인증 배지] 버튼을 두고, 내 배지에는 활동 배지만 표시 -->
 <!-- v12.128 (2026-11-13): 게임 추가 — 직무 밸런스 게임(5문항·칭호 4종)·업무 짝짓기(직무 4↔신입 첫 업무 4, 실제 직무 데이터 사용), 게임당 하루 1판 퍼즐 조각 +1, 배지 2개 추가. v12.129 홈 바로가기: 오늘의 발견·오늘의 실행·활용 방법·내 취향 버튼(산업 탭의 민간기업/공공기관 방식). -->
@@ -7283,7 +7284,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   if (snoozed()) return;
   var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua), isKakao = /KAKAOTALK/i.test(ua);
   var ref = document.referrer || '';
-  var inApp = /KAKAOTALK|NAVER\(inapp|Line\/|Instagram|FBAN|FBAV|DaumApps/i.test(ua) || (isAndroid && ref.indexOf('android-app://') === 0 && ref.indexOf('com.android.chrome') < 0);
+  var inApp = /KAKAOTALK|NAVER\(inapp|Line\/|Instagram|FBAN|FBAV|DaumApps/i.test(ua) || (isAndroid && ref.indexOf('android-app://') === 0 && ref.indexOf('com.android.chrome') < 0 && ref.indexOf('com.helper83.') < 0);
   var deferred = null;
   var st = document.createElement('style');
   st.textContent = '#htamPwa{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;background:#fff;border:1px solid #c9d3f5;border-radius:16px;box-shadow:0 6px 24px rgba(30,50,120,.22);padding:14px 14px 12px;color:#1f2a44;font-family:inherit}#htamPwa b{display:block;font-size:15px;margin-bottom:4px}#htamPwa p{margin:0 0 10px;font-size:13px;line-height:1.5;color:#44506b}#htamPwa .r{display:flex;gap:8px}#htamPwa button{flex:1;min-height:44px;border:0;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer}#htamPwa .p{background:#3b6fe0;color:#fff}#htamPwa .s{background:#eef1fb;color:#44506b}';
