@@ -31,11 +31,24 @@ function articlesFor(m) {
   if (!out.length && !(m.ind || []).length && !(m.job || []).length && !(m.pub || []).length && m.goal) add(d.items, [m.goal]);
   return out;
 }
-const api = (path, opt) => fetch(PUSH_API + path, Object.assign({ headers: { Authorization: 'Bearer ' + process.env.ADMIN_TOKEN, 'Content-Type': 'application/json' } }, opt)).then(r => { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); });
+const ADMIN_TOKEN = String(process.env.ADMIN_TOKEN || '').trim();   /* v12.239: 비밀값 앞뒤 공백·줄바꿈 제거(복사 붙여넣기 실수 방지) */
+const api = (path, opt) => fetch(PUSH_API + path, Object.assign({ headers: { Authorization: 'Bearer ' + ADMIN_TOKEN, 'Content-Type': 'application/json' } }, opt)).then(async r => {
+  if (r.ok) return r.json();
+  let why = ''; try { why = (await r.json()).error || ''; } catch (e) { }
+  const err = new Error(path + ' ' + r.status + (why ? ' (' + why + ')' : '')); err.status = r.status; err.why = why; throw err;
+});
+/* 인증 실패는 원인을 알려 주고 종료한다(토큰 값은 출력하지 않고 길이만 표시) */
+const authHelp = e => {
+  console.error('::error::푸시 서버가 관리자 토큰을 거부했습니다: ' + e.message);
+  console.error('토큰 길이(GitHub PUSH_ADMIN_TOKEN): ' + ADMIN_TOKEN.length + '자');
+  if (e.why === 'admin-token-not-configured') console.error('→ Cloudflare 워커에 ADMIN_TOKEN 비밀값이 없습니다. 워커 → Settings → Variables and Secrets에서 ADMIN_TOKEN(Secret)을 추가하고 Deploy 하세요.');
+  else console.error('→ Cloudflare 워커의 ADMIN_TOKEN 과 GitHub 저장소 비밀값 PUSH_ADMIN_TOKEN 이 서로 다릅니다. 두 곳을 같은 값으로 다시 저장하세요(docs/push-setup.md 2번).');
+  process.exit(1);
+};
 
 let cursor = '', total = 0, sent = 0, skipped = 0, removed = 0, failed = 0;
 do {
-  const page = await api('/admin/list' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''));
+  const page = await api('/admin/list' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : '')).catch(e => { if (e.status === 401 || e.status === 503) authHelp(e); throw e; });
   const puts = [], dels = [];
   for (const it of page.items) {
     total++;
