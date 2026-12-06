@@ -31,7 +31,7 @@ function articlesFor(m) {
   if (!out.length && !(m.ind || []).length && !(m.job || []).length && !(m.pub || []).length && m.goal) add(d.items, [m.goal]);
   return out;
 }
-const ADMIN_TOKEN = String(process.env.ADMIN_TOKEN || '').trim();   /* v12.238: 비밀값 앞뒤 공백·줄바꿈 제거(복사 붙여넣기 실수 방지) */
+const ADMIN_TOKEN = String(process.env.ADMIN_TOKEN || '').trim();   /* v12.239: 비밀값 앞뒤 공백·줄바꿈 제거(복사 붙여넣기 실수 방지) */
 const api = (path, opt) => fetch(PUSH_API + path, Object.assign({ headers: { Authorization: 'Bearer ' + ADMIN_TOKEN, 'Content-Type': 'application/json' } }, opt)).then(async r => {
   if (r.ok) return r.json();
   let why = ''; try { why = (await r.json()).error || ''; } catch (e) { }
