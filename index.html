@@ -122,8 +122,8 @@
 <meta name="twitter:card" content="summary">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
 <title>헬퍼탐 · 헬퍼손 산업직무 탐색기</title>
-<!-- v12.203 (2026-12-06): HTML 경량화 — 퍼즐 사진 22장(1.6MB) base64 중복 삭제(data/puzzles 파일과 동일, 지연 로딩). 서비스워커가 퍼즐 사진을 설치 후 백그라운드로 미리 받아 오프라인 유지. 서비스워커 캐시 v131. -->
-<!-- v12.202 (2026-12-06): 접근성·공유 보완 — 하단 탭 아이콘 글자 aria-hidden(스크린리더 "진 진단" 중복 낭독 방지), og/twitter/canonical 메타 추가(카카오톡·SNS 공유 미리보기), 최소 CSP(object-src·base-uri), 하단 이메일 링크 터치 영역 24px 확보. 서비스워커 캐시 v130. -->
+<!-- v12.238 (2026-12-06): HTML 경량화 — 퍼즐 사진 22장(1.6MB) base64 중복 삭제(data/puzzles 파일과 동일, 지연 로딩). 서비스워커가 퍼즐 사진을 설치 후 백그라운드로 미리 받아 오프라인 유지. 서비스워커 캐시 v131. -->
+<!-- v12.237 (2026-12-06): 접근성·공유 보완 — 하단 탭 아이콘 글자 aria-hidden(스크린리더 "진 진단" 중복 낭독 방지), og/twitter/canonical 메타 추가(카카오톡·SNS 공유 미리보기), 최소 CSP(object-src·base-uri), 하단 이메일 링크 터치 영역 24px 확보. 서비스워커 캐시 v130. -->
 <!-- v12.110 (2026-10-07): 안 쓰는 코드 2차 정리 — 대상 요소가 없어 아무 동작도 안 하던 함수·호출(관심목록 보드, 클라우드 상태 표시, 앱 정보 통계), 로드맵의 '한 문장 목표' 삭제 후 남은 계산 변수, 항상 false인 분기(공공기관 문구 2곳), 사용되지 않는 변수·CSS 삭제. 화면·기능 변화 없음. -->
 <!-- v12.109 (2026-10-07): 홈의 '내 현황' 섹션(관심 산업·직무·공공기관·진단 숫자 박스)과 관련 코드·CSS 삭제. -->
 <!-- v12.108b (2026-10-07): 상단 현황 칩 문구를 '★ 관심 산업·관심 공공기관·관심 직무'로 변경(홈 내 현황 용어와 통일). -->
@@ -6599,7 +6599,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
       });
     }).catch(function () { });
   }
-  /* v12.203: 사진 퍼즐 22장(약 1.6MB)을 HTML에 base64로 넣어 두던 것을 삭제 — data/puzzles/ 파일과 바이트 단위로 동일했고, 아래 pzLoadPhotos가 같은 파일을 불러온다. 저장된 사진 퍼즐 기록이 있으면 바로, 없으면 한가할 때 불러온다. */
+  /* v12.238: 사진 퍼즐 22장(약 1.6MB)을 HTML에 base64로 넣어 두던 것을 삭제 — data/puzzles/ 파일과 바이트 단위로 동일했고, 아래 pzLoadPhotos가 같은 파일을 불러온다. 저장된 사진 퍼즐 기록이 있으면 바로, 없으면 한가할 때 불러온다. */
   setTimeout(function () {
     var hasPh = false; try { hasPh = /"t":"ph_/.test(JSON.stringify(LS.get(PZKEY, {}))); } catch (e) { }
     if (hasPh) pzLoadPhotos();
