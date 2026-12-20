@@ -1002,8 +1002,8 @@ body{background:var(--bg)!important}
 .kindbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-md);padding:4px;margin:12px 0}
 .kindbar button{border:0;background:none;padding:10px 6px;border-radius:calc(var(--r-md) - 3px);cursor:pointer;color:var(--ink2);min-height:52px;font:inherit;line-height:1.25}
 .kindbar button b{display:block;font-size:15px}.kindbar button small{display:block;font-size:12px;font-weight:400;margin-top:2px}
-.kindbar button[aria-pressed=true]{background:var(--surface);color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.kindbar button[aria-pressed=true] b{color:var(--primary)}
+.kindbar button[aria-pressed=true]{background:var(--surface);color:var(--primary-ink,var(--primary));box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.kindbar button[aria-pressed=true] b{color:var(--primary-ink,var(--primary))}
 .seg button small.pcnt{display:block;font-size:12px;font-weight:400}
 #publicPage{--tc:var(--t1)}
 #majorPage{--tc:var(--t0)}
@@ -1758,6 +1758,8 @@ const STATE = {
 const MAX_INTEREST = 5;
 
 /* ---------- 공통 유틸 ---------- */
+/* v12.240: 외부 데이터(뉴스 등) 링크는 http(s)만 허용 — javascript: 등은 '#'로 대체 */
+function safeUrl(u) { const s = String(u === null || u === undefined ? '' : u).trim(); return /^https?:\/\//i.test(s) ? s : '#'; }
 function esc(v) {
   return String(v === null || v === undefined ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -2852,7 +2854,7 @@ function showIndustryNow(code) {
   h += provBadge(ind.code);
   h += '<h3>산업 개요와 앞뒤 산업 연결</h3>' +
     (ind.growthOutlook ? '<p>' + esc(formatOutlook(ind.growthOutlook)) + '</p>' : '') +
-    ((ind.growthOutlookSources && ind.growthOutlookSources.length) ? '<p class="note" style="font-size:12px;opacity:.8">출처 · ' + ind.growthOutlookSources.map(function(x){return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '출처') + '</a>';}).join(' · ') + ' · 근거수준 ' + esc(ind.growthOutlookConfidence || '') + ' (' + esc(ind.growthOutlookVerifiedAt || ind.updatedAt || '') + ' 검증)</p>' : '') +
+    ((ind.growthOutlookSources && ind.growthOutlookSources.length) ? '<p class="note" style="font-size:12px">출처 · ' + ind.growthOutlookSources.map(function(x){return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '출처') + '</a>';}).join(' · ') + ' · 근거수준 ' + esc(ind.growthOutlookConfidence || '') + ' (' + esc(ind.growthOutlookVerifiedAt || ind.updatedAt || '') + ' 검증)</p>' : '') +
     '<div class="three">' +
     '<div><b>부품·소재 산업 · 원료·부품·장비 공급</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
     '<div><b>수요 산업 · 이 산업의 제품을 쓰는 곳</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div>' +
@@ -4251,7 +4253,7 @@ function newsBack(iso) { if (!iso) return ''; const t = new Date(iso + ':00Z'); 
 function newsMd(iso) { return iso ? iso.slice(5, 7) + '/' + iso.slice(8, 10) + ' ' + iso.slice(11, 16) : ''; }
 function newsLinks(list) {
   return '<ul class="news-list">' + list.map(function (n) {
-    return '<li><a href="' + esc(n.u) + '" target="_blank" rel="noopener noreferrer"><span class="news-t">' + esc(n.t) + '</span><span class="news-m">' + esc(n.s) + ' · ' + newsMd(n.d) + '</span></a></li>';
+    return '<li><a href="' + esc(safeUrl(n.u)) + '" target="_blank" rel="noopener noreferrer"><span class="news-t">' + esc(n.t) + '</span><span class="news-m">' + esc(n.s) + ' · ' + newsMd(n.d) + '</span></a></li>';
   }).join('') + '</ul>';
 }
 function newsFoldHtml(code, d) {
