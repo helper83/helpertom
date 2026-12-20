@@ -21,6 +21,11 @@ function isAdmin(req, env) {
   const h = req.headers.get('Authorization') || '';
   return !!env.ADMIN_TOKEN && h === 'Bearer ' + env.ADMIN_TOKEN;
 }
+/* v12.239: 원인 구분 — 워커에 ADMIN_TOKEN 자체가 없으면 503(not-configured), 있는데 값이 다르면 401(auth). 토큰 값은 응답에 싣지 않는다 */
+function adminDenied(env, cors) {
+  if (!env.ADMIN_TOKEN) return json({ ok: false, error: 'admin-token-not-configured' }, 503, cors);
+  return json({ ok: false, error: 'auth' }, 401, cors);
+}
 
 export default {
   async fetch(req, env) {
@@ -62,7 +67,7 @@ export default {
 
       // 발송 작업(GitHub Actions)에서 오는 요청: 관리자 토큰 필요
       if (p.indexOf('/admin/') === 0) {
-        if (!isAdmin(req, env)) return json({ ok: false, error: 'auth' }, 401, cors);
+        if (!isAdmin(req, env)) return adminDenied(env, cors);
         if (p === '/admin/list' && req.method === 'GET') {
           const cursor = new URL(req.url).searchParams.get('cursor') || undefined;
           const r = await env.SUBS.list({ limit: 40, cursor });

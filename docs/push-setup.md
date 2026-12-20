@@ -38,3 +38,13 @@
 
 ## 워커 코드를 바꾼 뒤(이번 v12.205 등)
 Cloudflare 워커는 GitHub와 자동 연결되지 않는다. `tools/push/worker.js`가 바뀌면 **Edit code에 전체를 다시 붙여넣고 Deploy**해야 새 규칙(정원 500명)이 적용된다.
+
+## 문제 해결: Actions가 `/admin/list 401` 또는 `503`으로 실패할 때
+실행 로그에 원인과 조치가 한국어로 표시된다(v12.239~). 토큰 값은 출력하지 않고 길이만 표시한다.
+| 로그 | 뜻 | 조치 |
+|---|---|---|
+| `503 (admin-token-not-configured)` | 워커에 `ADMIN_TOKEN` 비밀값이 없음 | 워커 → Settings → Variables and Secrets → `ADMIN_TOKEN`(Secret) 추가 → Deploy |
+| `401 (auth)` | 워커의 `ADMIN_TOKEN`과 GitHub `PUSH_ADMIN_TOKEN` 값이 다름 | 두 곳을 같은 값으로 다시 저장(새 값 예: `openssl rand -hex 32`) |
+| 로그의 `토큰 길이`가 예상과 다름 | 복사 중 일부만 붙여넣었거나 값이 비어 있음 | 비밀값을 다시 입력 |
+- 워커 코드(`worker.js`)가 바뀌었으므로 **Edit code에 전체를 다시 붙여넣고 Deploy**해야 503 구분이 적용된다(적용 전에는 401만 표시).
+- 고친 뒤 Actions → **새 기사 푸시 알림** → Run workflow(force 체크)로 시험한다.
