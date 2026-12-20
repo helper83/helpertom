@@ -27,7 +27,7 @@ async function precacheShards() {
         try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (_) {}
       }));
     }
-    // v12.203: 퍼즐 사진은 HTML 밖으로 나갔으므로 목록(manifest)대로 미리 받아 둔다(오프라인 첫 사용 대비)
+    // v12.238: 퍼즐 사진은 HTML 밖으로 나갔으므로 목록(manifest)대로 미리 받아 둔다(오프라인 첫 사용 대비)
     try {
       const list = await (await fetch('data/puzzles/manifest.json', { cache: 'no-cache' })).json();
       const pu = (Array.isArray(list) ? list : []).slice(0, 40).map(it => it && /^[\w.-]+\.(jpe?g|webp|png)$/i.test(String(it.file || '')) ? 'data/puzzles/' + it.file : null).filter(Boolean);
