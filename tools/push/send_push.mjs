@@ -9,9 +9,10 @@ const html = fs.readFileSync(root + 'index.html', 'utf8');
 const PUSH_API = (process.env.PUSH_API || (html.match(/PUSH_API = '([^']*)'/) || [])[1] || '').replace(/\/+$/, '');
 const VAPID_PUBLIC = (html.match(/PUSH_VAPID = '([^']*)'/) || [])[1] || '';
 const APP_URL = 'https://helper83.github.io/helpertom/';
+const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim(); // 비밀값 복사 시 끼는 앞뒤 공백·줄바꿈 제거
 const DRY = process.env.DRY_RUN === '1', FORCE = process.env.FORCE === '1';
 if (!PUSH_API || !VAPID_PUBLIC) { console.log('푸시 주소/공개키가 앱에 설정되지 않아 건너뜁니다.'); process.exit(0); }
-if (!process.env.ADMIN_TOKEN || (!DRY && !process.env.VAPID_PRIVATE_KEY)) { console.error('ADMIN_TOKEN / VAPID_PRIVATE_KEY 비밀값이 없습니다.'); process.exit(1); }
+if (!ADMIN_TOKEN || (!DRY && !process.env.VAPID_PRIVATE_KEY)) { console.error('ADMIN_TOKEN / VAPID_PRIVATE_KEY 비밀값이 없습니다.'); process.exit(1); }
 if (!DRY) webpush.setVapidDetails('mailto:hp83@naver.com', VAPID_PUBLIC, process.env.VAPID_PRIVATE_KEY);
 
 const kstToday = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -31,7 +32,7 @@ function articlesFor(m) {
   if (!out.length && !(m.ind || []).length && !(m.job || []).length && !(m.pub || []).length && m.goal) add(d.items, [m.goal]);
   return out;
 }
-const api = (path, opt) => fetch(PUSH_API + path, Object.assign({ headers: { Authorization: 'Bearer ' + process.env.ADMIN_TOKEN, 'Content-Type': 'application/json' } }, opt)).then(r => { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); });
+const api = (path, opt) => fetch(PUSH_API + path, Object.assign({ headers: { Authorization: 'Bearer ' + ADMIN_TOKEN, 'Content-Type': 'application/json' } }, opt)).then(r => { if (r.status === 401) { console.error('인증 실패(401): GitHub 비밀값 PUSH_ADMIN_TOKEN 과 Cloudflare Worker의 ADMIN_TOKEN 값이 서로 다릅니다. 두 값을 같게 맞춰 주세요.'); process.exit(1); } if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); });
 
 let cursor = '', total = 0, sent = 0, skipped = 0, removed = 0, failed = 0;
 do {
