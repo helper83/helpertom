@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.242 (2026-12-29): 오늘의 챌린지 개편 — 산업·공공·직무 3코스(퀴즈+짝짓기), 나의 핏 밸런스게임(산업·기관 유형·직무 추천). sw.js v133 -->
 <!-- v12.241 (2026-12-28): 화면 읽어주기 추가 — 헤더 [🔊 읽어주기], 일시정지·속도·정지, 기기 내장 음성 사용. sw.js v132 -->
 <!-- v12.237 (2026-11-29): 설치 안내 배너 — 구글 플레이 헬퍼탐 앱(com.helper83.*)에서 열린 화면에는 "Chrome으로 열기" 안내를 띄우지 않음 -->
 <!-- v12.236 (2026-11-29): 설치 안내 배너 추가 — 인앱 브라우저·커스텀 탭에서 Chrome으로 열기 유도, 안드로이드 Chrome 설치 버튼, iOS 홈 화면 추가 안내(설치형 앱에서는 표시 안 함, 나중에=7일 숨김). manifest·sw.js 변경 없음 -->
@@ -5057,7 +5058,7 @@ function resetAllAppData() {
   if (!window.confirm('이 기기의 관심목록, 진단 응답·결과·검증기록, 진로 결정·로드맵·스케줄러 체크, 오늘의 발견 기록(퍼즐·퀴즈·게임), 꾸미기 설정(요정·색상·글꼴), 새 기사 알림 구독을 모두 지울까요? 되돌릴 수 없습니다.\n※ 동의 후 이미 전송된 익명 기록은 이 버튼으로 삭제되지 않습니다.')) return;
   [KEYS.interests, KEYS.answers, KEYS.result, KEYS.plan, KEYS.guide, KEYS.major, 'visionhr_diagnosis_result_v1','visionhr_diagnosis_result_v2','visionhr_diag_answers_v1', KEYS.schedule,
     PLAN_CHECK_KEY, SCHED_OPEN_KEY, 'visionhr_sched_days_v1', VALIDATION_KEY, CLOUD_CONFIG.queueKey,
-    'visionhr_disc_v1', 'visionhr_disc_log_v1', 'visionhr_disc_book_v1', 'visionhr_disc_quiz_v1', 'visionhr_disc_puzzle_v1', 'visionhr_disc_game_v1', 'visionhr_disc_chal_v1', 'visionhr_home_seen_v1', 'visionhr_look_v1', 'visionhr_fairy_v1'].forEach(function (k) { LS.del(k); });
+    'visionhr_disc_v1', 'visionhr_disc_log_v1', 'visionhr_disc_book_v1', 'visionhr_disc_quiz_v1', 'visionhr_disc_puzzle_v1', 'visionhr_disc_game_v1', 'visionhr_disc_chal_v1', 'visionhr_disc_fit_v1', 'visionhr_home_seen_v1', 'visionhr_look_v1', 'visionhr_fairy_v1'].forEach(function (k) { LS.del(k); });
   /* FIX-001(v12.146): 수업 나눔 닉네임·목표 이유·제출 시각, 민간/공공 선택도 함께 삭제 (이 앱 키만) */
   ['visionhr_share_nick_v1', 'visionhr_share_goal_at_v1', 'visionhr_indkind_v1'].forEach(function (k) { LS.del(k); });
   try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('visionhr_share_goal_why_v1_') === 0) LS.del(k); }); } catch (e) { }
@@ -7073,7 +7074,6 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     var tied = GKEYS.filter(function (k) { return cnt[k] === cnt[best]; });
     if (tied.length > 1) { for (var z = GS.picks.length - 1; z >= 0; z--) { if (tied.indexOf(GS.picks[z]) >= 0) { best = GS.picks[z]; break; } } }
     var r = gmReward('b'), g = r.g; g.titles[best] = 1; LS.set(GMKEY, g);
-    if (GS.ch) { chMark('b', { t: best, g: r.got ? 1 : 0 }); try { pzAfter(); } catch (e) { } renderHome(); GV = 'CH'; GS = null; return; }
     GS.res = { best: best, cnt: cnt, got: r.got, jobs: bJobs(best, Math.random), newT: gmTitles(g) };
     try { pzAfter(); } catch (e) { } renderHome(); GV = 'BR';
   }
@@ -7107,17 +7107,17 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     GS = { k: 'M', n: N, ch: !!ch, items: items, order: shuf(items.map(function (_, i) { return i; }), rnd), selJ: null, selT: null, done: {}, mis: 0, streak: 0, maxS: 0, say: '직무와 신입 첫 업무를 하나씩 눌러 짝을 지어 주세요!' }; GV = 'M'; return true;
   }
   function mView() {
-    var n = Object.keys(GS.done).length, h = (GS.ch ? gmBand('오늘의 챌린지', '짝짓기 · 짝 ' + n + ' / ' + GS.n + ' · 실수 ' + GS.mis + '번') : gmBand('업무 짝짓기', '짝 ' + n + ' / ' + GS.n + ' · 실수 ' + GS.mis + '번')) + '<div class="disc-body"><div class="gm-m"><div class="gm-col" role="group" aria-label="직무"><h4>직무</h4>';
+    var n = Object.keys(GS.done).length, h = (GS.course ? gmBand('오늘의 ' + CN[GS.course], '짝짓기 · 짝 ' + n + ' / ' + GS.n + ' · 실수 ' + GS.mis + '번') : gmBand('업무 짝짓기', '짝 ' + n + ' / ' + GS.n + ' · 실수 ' + GS.mis + '번')) + '<div class="disc-body"><div class="gm-m"><div class="gm-col" role="group" aria-label="' + esc(GS.L || '직무') + '"><h4>' + esc(GS.L || '직무') + '</h4>';
     GS.items.forEach(function (it, i) {
       var dn = GS.done[i];
       h += '<button type="button" class="gm-mb' + (dn ? ' ok' : '') + (GS.selJ === i ? ' sel' : '') + '" data-gm="mj" data-i="' + i + '"' + (dn ? ' disabled' : '') + ' aria-pressed="' + (GS.selJ === i) + '">' + (dn ? '<span class="gm-n">' + dn + '</span>' : '') + '<span>' + esc(it.name) + '</span></button>';
     });
-    h += '</div><div class="gm-col" role="group" aria-label="신입 첫 업무"><h4>신입 첫 업무</h4>';
+    h += '</div><div class="gm-col" role="group" aria-label="' + esc(GS.R || '신입 첫 업무') + '"><h4>' + esc(GS.R || '신입 첫 업무') + '</h4>';
     GS.order.forEach(function (i) {
       var it = GS.items[i], dn = GS.done[i];
       h += '<button type="button" class="gm-mb task' + (dn ? ' ok' : '') + (GS.selT === i ? ' sel' : '') + '" data-gm="mt" data-i="' + i + '"' + (dn ? ' disabled' : '') + ' aria-pressed="' + (GS.selT === i) + '">' + (dn ? '<span class="gm-n">' + dn + '</span>' : '') + '<span>' + esc(it.task) + '</span></button>';
     });
-    h += '</div></div>' + gmSay(GS.say, 'gmSay') + '</div><div class="disc-foot"><button type="button" class="btn ghost" data-gm="' + (GS.ch ? 'chub' : 'hub') + '">그만하기</button></div></div>';
+    h += '</div></div>' + gmSay(GS.say, 'gmSay') + '</div><div class="disc-foot"><button type="button" class="btn ghost" data-gm="' + (GS.course ? 'chub' : 'hub') + '">그만하기</button></div></div>';
     return h;
   }
   function mTry() {
@@ -7125,7 +7125,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     var j = GS.selJ, t = GS.selT, ok = j === t;
     if (ok) {
       GS.done[j] = Object.keys(GS.done).length + 1; GS.streak++; GS.maxS = Math.max(GS.maxS, GS.streak);
-      GS.say = (GS.streak >= 2 ? '🔥 ' + GS.streak + '연속! ' : '딱 맞아요! ') + '「' + GS.items[j].name + '」 신입은 이런 일을 해요.';
+      GS.say = (GS.streak >= 2 ? '🔥 ' + GS.streak + '연속! ' : '딱 맞아요! ') + (GS.course ? '「' + GS.items[j].name + '」 짝을 찾았어요.' : '「' + GS.items[j].name + '」 신입은 이런 일을 해요.');
     } else { GS.mis++; GS.streak = 0; GS.say = '앗, 아쉬워요! 다시 골라 볼까요?'; GS.shake = true; }
     GS.selJ = null; GS.selT = null;
     if (Object.keys(GS.done).length === GS.n) { mResult(); return; }
@@ -7133,9 +7133,10 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     if (!ok) { var m = gmModal(); m.classList.add('gm-shake'); setTimeout(function () { m.classList.remove('gm-shake'); }, 450); }
   }
   function mResult() {
-    var r = gmReward('m'), mis = GS.mis, grade = mis === 0 ? ['🏆', '업무 척척박사', '실수 없이 모두 맞혔어요!'] : mis <= 2 ? ['🥈', '감 좋은 신입', '조금만 더 하면 척척박사!'] : ['🌱', '성장 중인 새싹', '다음엔 더 잘할 거예요!'];
-    if (GS.ch) { chMark('m', { m: mis, g: r.got ? 1 : 0 }); try { pzAfter(); } catch (e) { } renderHome(); GV = 'CH'; GS = null; render2(); var ct = document.getElementById('gmTitle'); if (ct) ct.focus(); return; }
-    GS.res = { got: r.got, grade: grade }; try { pzAfter(); } catch (e) { } renderHome(); GV = 'MR'; render2();
+    var r = gmReward(GS.course ? MKIND[GS.course] : 'm'), mis = GS.mis, grade = mis === 0 ? ['🏆', '업무 척척박사', '실수 없이 모두 맞혔어요!'] : mis <= 2 ? ['🥈', '감 좋은 신입', '조금만 더 하면 척척박사!'] : ['🌱', '성장 중인 새싹', '다음엔 더 잘할 거예요!'];
+    if (GS.course) { var k = GS.course, d = chDay()['c' + k] || {}; d.m = mis; chSet('c' + k, d); GS.res = { got: r.got }; GV = 'CD'; }
+    else { GS.res = { got: r.got, grade: grade }; GV = 'MR'; }
+    try { pzAfter(); } catch (e) { } renderHome(); render2();
     var t = document.getElementById('gmTitle'); if (t) t.focus();
   }
   function mrView() {
@@ -7145,54 +7146,274 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     h += '</div></div><div class="disc-foot"><button type="button" class="btn primary" data-gm="startM">한 판 더</button><div class="row2"><button type="button" class="btn ghost" data-gm="startB">밸런스 게임 하러 가기</button><button type="button" class="btn ghost" data-gm="hub">게임 목록</button></div></div></div>';
     return h;
   }
-  /* ---- v12.153 오늘의 챌린지: 퀴즈 1 → 밸런스 3 → 짝짓기 3쌍 (기존 기록·조각·칭호 규칙을 그대로 사용) ---- */
-  var CHKEY = 'visionhr_disc_chal_v1';
+  /* ---- v12.242 오늘의 챌린지: 산업·공공·직무 3코스(퀴즈 1 + 짝짓기 3쌍) + 나의 핏 밸런스게임. 기존 퀴즈 기록·조각·칭호 규칙은 그대로 ---- */
+  var CHKEY = 'visionhr_disc_chal_v1', FITKEY = 'visionhr_disc_fit_v1', FIT_NEED = 4;
+  var CK = ['IND', 'PUB', 'JOB'], CN = { IND: '산업', PUB: '공공', JOB: '직무' }, CI = { IND: '산', PUB: '공', JOB: '직' }, MKIND = { IND: 'ci', PUB: 'cp', JOB: 'm' };
   function chGet() { var c = LS.get(CHKEY, {}); if (!c || typeof c !== 'object' || Array.isArray(c)) c = {}; if (!c.days || typeof c.days !== 'object') c.days = {}; return c; }
   function chDay() { var c = chGet(); return (TODAY && c.days[TODAY.s]) || {}; }
-  function chMark(kind, data) {
-    var c = chGet(), d = c.days[TODAY.s] || (c.days[TODAY.s] = {}); d[kind] = 1; Object.keys(data || {}).forEach(function (k) { d[kind + k] = data[k]; });
+  function chSet(key, val) {
+    var c = chGet(), d = c.days[TODAY.s] || (c.days[TODAY.s] = {}); d[key] = val;
     var ks = Object.keys(c.days).sort(); ks.slice(0, Math.max(0, ks.length - 30)).forEach(function (k) { delete c.days[k]; });
     LS.set(CHKEY, c);
   }
-  function chSteps() {
-    var q = quizFor(TODAY.idx), rec = quizGet()[TODAY.s], dy = chDay();
-    return { q: q, rec: rec, dy: dy, st: [!q || !!rec, !!dy.b, !!dy.m] };
+  /* 코스 퀴즈: 오늘의 퀴즈와 같은 분야의 코스는 그 문제를 그대로 쓰고(기존 기록·조각 유지), 나머지는 오늘의 카드로 출제 */
+  function courseQuiz(k) {
+    var daily = quizFor(TODAY.idx); if (daily && daily.type === k) return { q: daily, daily: true };
+    var pk = pickFor(TODAY.idx), rnd = mulberry32(TODAY.idx * 3571 + CK.indexOf(k) * 97 + 5);
+    var fns = k === 'IND' ? (TODAY.idx % 2 ? [qCompany, qField] : [qField, qCompany]) : k === 'PUB' ? [qMinistry] : [qJob], q = null;
+    for (var i = 0; i < fns.length && !q; i++) q = fns[i](pk, rnd);
+    return { q: q, daily: false };
   }
-  function chHomeSub(q) {
-    var x = chSteps(), n = x.st.filter(Boolean).length;
-    return n >= 3 ? '오늘 완료 ✓ · 내일 새 문제로 만나요' : '퀴즈 · 밸런스 · 짝짓기 중 골라서 · ' + n + '/3 완료';
+  function courseState(k) {
+    var cq = courseQuiz(k), d = chDay()['c' + k] || {}, rec = cq.daily ? quizGet()[TODAY.s] : d.q;
+    return { q: cq.q, daily: cq.daily, rec: rec, m: d.m, done: (!cq.q || !!rec) && d.m !== undefined };
+  }
+  function fitGet() {
+    var f = LS.get(FITKEY, {}); if (!f || typeof f !== 'object' || Array.isArray(f)) f = {};
+    ['n', 'ind', 'pub', 'job'].forEach(function (k) { if (!f[k] || typeof f[k] !== 'object') f[k] = {}; });
+    return f;
+  }
+  function fitReady(f) { return CK.every(function (k) { return (f.n[k] || 0) >= FIT_NEED; }); }
+  function fitDone() { return !!chDay().fit; }
+  function chCount() { return CK.filter(function (k) { return courseState(k).done; }).length + (fitDone() ? 1 : 0); }
+  function chHomeSub() {
+    var n = chCount();
+    return n >= 4 ? '오늘 완료 ✓ · 내일 새 문제로 만나요' : '산업·공공·직무 코스 + 나의 핏 · ' + n + '/4 완료';
+  }
+  function chStep(attr, no, done, title, sub) {
+    return '<li><button type="button" class="ch-step' + (done ? ' done' : '') + '" ' + attr + '><span class="ch-no" aria-hidden="true">' + (done ? '✓' : no) + '</span><span class="ch-tx"><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></span><span class="ch-go" aria-hidden="true">›</span></button></li>';
   }
   function chView() {
-    var x = chSteps(), st = x.st, dy = x.dy, rec = x.rec, n = st.filter(Boolean).length, all = n === 3, T = dy.bt && GT[dy.bt];
-    var info = [['퀴', '퀴즈', !x.q ? '오늘은 출제할 퀴즈가 없어요' : rec ? (rec.ok ? '정답을 맞혔어요 ✓ (눌러서 해설 보기)' : '완료 (눌러서 해설 보기)') : '오늘의 카드 1문항'],
-      ['밸', '밸런스', dy.b ? (T ? T.t + ' 칭호 받음' : '완료') : '끌리는 쪽 3번 고르기'], ['짝', '짝짓기', dy.m ? '완료 · 실수 ' + (dy.mm || 0) + '번' : '직무와 신입 첫 업무 3쌍']];
-    var h = gmBand('오늘의 챌린지', all ? '오늘 완료!' : n + ' / 3 완료') + '<div class="disc-body">' + gmSay(all ? '오늘의 챌린지를 모두 마쳤어요! 내일은 새로운 문제로 만나요 🎉' : '하고 싶은 것부터 골라 보세요. 하나 마칠 때마다 퍼즐 조각이 붙어요 🧩');
-    h += '<ul class="ch-steps" aria-label="오늘의 챌린지 활동">' + info.map(function (s, i) {
-      var inner = '<span class="ch-no" aria-hidden="true">' + (st[i] ? '✓' : s[0]) + '</span><span class="ch-tx"><b>' + s[1] + '</b><span>' + esc(s[2]) + '</span></span>';
-      var can = !st[i] || (i === 0 && x.q);
-      return '<li>' + (can && !(i === 0 && !x.q) ? '<button type="button" class="ch-step' + (st[i] ? ' done' : '') + '" data-gm="chgo" data-n="' + i + '">' + inner + '<span class="ch-go" aria-hidden="true">›</span></button>' : '<div class="ch-step' + (st[i] ? ' done' : ' lock') + '">' + inner + '</div>') + '</li>';
-    }).join('') + '</ul>';
-    var foot = '<div class="disc-foot">';
-    if (all) {
-      var pcs = (rec && rec.ok ? 1 : 0) + (dy.bg ? 1 : 0) + (dy.mg ? 1 : 0), bq = quizFor(TODAY.idx, true), bOpen = bq && bonusOpen() && !quizGet()[TODAY.s + '#b'];
-      if (T) h += '<div class="gm-title"><span class="gm-big" aria-hidden="true">' + T.e + '</span><b>' + esc(T.t) + '</b><em>“' + esc(T.line) + '”</em></div>';
-      h += '<div class="gm-reward" role="status">🧩 오늘 받은 퍼즐 조각 ' + pcs + '개 <small>(퀴즈 정답·게임 첫 판마다 1개)</small></div>';
-      foot += '<button type="button" class="btn primary" data-gm="puzzle">내 퍼즐 보기</button><div class="row2">' + (bOpen ? '<button type="button" class="btn ghost" data-gm="bonus">🎁 보너스 문제</button>' : '') + '<button type="button" class="btn ghost" data-gm="hub">자유 게임</button></div>';
-    } else {
-      foot += '<div class="row2"><button type="button" class="btn ghost" data-gm="hub">자유 게임</button><button type="button" class="btn ghost" data-gm="close">나중에 하기</button></div>';
-    }
+    var n = chCount(), all = n === 4, pk = pickFor(TODAY.idx), f = fitGet();
+    var h = gmBand('오늘의 챌린지', all ? '오늘 완료!' : n + ' / 4 완료') + '<div class="disc-body">' + gmSay(all ? '오늘의 챌린지를 모두 마쳤어요! 내일은 새로운 산업·기관·직무로 만나요 🎉' : '하고 싶은 코스부터 골라 보세요. 코스마다 1분이면 돼요 🧩');
+    h += '<ul class="ch-steps" aria-label="오늘의 챌린지 활동">' + CK.map(function (k) {
+      var s = courseState(k), sub = s.done ? '완료 · 실수 ' + s.m + '번 (눌러서 해설 보기)' : (s.rec ? '퀴즈 완료 · 짝짓기 남음' : '퀴즈 1문항 + 짝짓기 3쌍');
+      return chStep('data-gm="course" data-k="' + k + '"', CI[k], s.done, '오늘의 ' + CN[k] + ' · ' + nameOf(k, pk[k]), sub);
+    }).join('');
+    var have = CK.reduce(function (a, k) { return a + Math.min(f.n[k] || 0, FIT_NEED); }, 0);
+    h += chStep('data-gm="fit"', '핏', fitDone(), '나의 핏 밸런스게임', fitReady(f) ? '3문항 더 풀면 추천이 더 또렷해져요' : '3문항씩 · 첫 결과까지 ' + have + '/' + (FIT_NEED * 3)) + '</ul>';
+    var bq = quizFor(TODAY.idx, true), bOpen = all && bq && bonusOpen() && !quizGet()[TODAY.s + '#b'];
+    var foot = '<div class="disc-foot">' + (fitReady(f) ? '<button type="button" class="btn primary" data-gm="fitres">나의 핏 결과 보기</button>' : '') + '<div class="row2">' + (bOpen ? '<button type="button" class="btn ghost" data-gm="bonus">🎁 보너스 문제</button>' : '') + '<button type="button" class="btn ghost" data-gm="hub">자유 게임</button><button type="button" class="btn ghost" data-gm="close">닫기</button></div></div>';
     return h + '</div>' + foot + '</div></div>';
   }
+  /* ---- 코스: 퀴즈 ---- */
   function cqView() {
-    var q = quizFor(TODAY.idx), rec = quizGet()[TODAY.s];
-    var h = gmBand('오늘의 챌린지', '퀴즈') + '<div class="disc-body"><div class="gm-tag">오늘의 퀴즈 · 1문항</div><div class="gm-q" id="gmQ">' + esc(q.q) + '</div><div class="disc-qhint">💡 ' + esc(q.hint) + '</div><div class="gm-opts">';
+    var k = GS.course, s = courseState(k), q = s.q, rec = s.rec;
+    var h = gmBand('오늘의 ' + CN[k], nameOf(k, pickFor(TODAY.idx)[k])) + '<div class="disc-body"><div class="gm-tag">' + CN[k] + ' 퀴즈 · 1문항</div><div class="gm-q" id="gmQ">' + esc(q.q) + '</div><div class="disc-qhint">💡 ' + esc(q.hint) + '</div><div class="gm-opts">';
     q.opts.forEach(function (o, i) {
       var cls = rec ? (i === q.ans ? ' ok' : (i === rec.c ? ' bad' : ' dim')) : '';
       h += '<button type="button" class="gm-opt' + cls + '" data-gm="cqa" data-n="' + i + '"' + (rec ? ' disabled' : '') + '><span class="gm-ab" aria-hidden="true">' + (i + 1) + '</span><span class="gm-ot">' + esc(o) + '</span></button>';
     });
     h += '</div>';
-    if (rec) h += '<div class="disc-res ' + (rec.ok ? 'ok' : 'bad') + '" role="status"><b>' + (rec.ok ? '정답입니다! 🎉 퍼즐 조각을 받았어요' : '아쉬워요. 정답은 ' + (q.ans + 1) + '번이에요') + '</b><p>' + esc(q.explain) + '</p></div>';
-    h += '</div><div class="disc-foot">' + (rec ? '<button type="button" class="btn primary" data-gm="chub">챌린지 목록으로</button>' : '<button type="button" class="btn ghost" data-gm="chub">그만하기</button>') + '</div></div>';
+    if (rec) h += '<div class="disc-res ' + (rec.ok ? 'ok' : 'bad') + '" role="status"><b>' + (rec.ok ? '정답입니다! 🎉' : '아쉬워요. 정답은 ' + (q.ans + 1) + '번이에요') + '</b><p>' + esc(q.explain) + '</p></div>';
+    h += '</div><div class="disc-foot">' + (rec && s.m === undefined ? '<button type="button" class="btn primary" data-gm="cmatch">짝짓기 하기 →</button>' : '') + '<button type="button" class="btn ghost" data-gm="chub">챌린지 목록으로</button></div></div>';
+    return h;
+  }
+  function courseAnswer(i) {
+    var k = GS.course, s = courseState(k); if (!s.q || s.rec) return false;
+    if (s.daily) return !!quizRecord(i, false);
+    var d = chDay()['c' + k] || {}; d.q = { c: i, ok: i === s.q.ans ? 1 : 0 }; chSet('c' + k, d); logBump('quiz', 0 + d.q.ok); return true;
+  }
+  /* ---- 코스: 짝짓기 ---- */
+  function hasName(text, name) { return toks(String(name).replace(/\([^)]*\)/g, ' ')).some(function (w) { return String(text).indexOf(w) >= 0; }); }
+  function pubTask(code) {
+    var pk = (LAZY.discPub || {})[code]; if (!pk) return '';
+    var first = String(pk.business || '').replace(/^\s*[o○ㅇ·\-]\s*/, '').split(/\s+[o○ㅇ\-]\s+/)[0];
+    return clip(first, 48);
+  }
+  function indItems(code, rnd) {   /* 오늘의 산업 기업들이 실제 채용한 직무(확인 완료) ↔ 하는 일 */
+    var seen = {}, out = [];
+    var roles = []; ((industryPkg(code) || {}).companies || []).forEach(function (c) { (c.actualRecruitRoles || []).forEach(function (r) { roles.push(r); }); });
+    shuf(roles, rnd).forEach(function (r) {
+      var key = r.j74Code || r.role;
+      if (out.length >= 3 || r.dutyStatus !== '확인 완료' || !r.duty || !r.role || seen[key] || seen[r.role] || seen[r.duty] || hasName(r.duty, r.role)) return;
+      seen[key] = seen[r.role] = seen[r.duty] = 1; out.push({ name: r.role, task: clip(r.duty, 48), sub: '' });
+    });
+    return out;
+  }
+  function indFallback(code, rnd) {   /* 직무 자료가 부족하면 산업 ↔ 대표 분야 */
+    var me = industryPkg(code).industry, list = [code], out = [], used = {};
+    var g = {}; g[me.group] = 1;
+    shuf(pools().IND, rnd).forEach(function (c) { var i = industryPkg(c).industry; if (list.length < 3 && !g[i.group]) { g[i.group] = 1; list.push(c); } });
+    list.forEach(function (c) {
+      var ind = industryPkg(c).industry, t = (ind.products || []).filter(function (x) { return !used[x] && !hasName(x, ind.name); }).slice(0, 2).join(' · ');
+      if (t) { used[t] = 1; out.push({ name: ind.name, task: t, sub: 'IND', code: c }); }
+    });
+    return out;
+  }
+  function pubItems(code, rnd) {
+    var out = [], cats = {};
+    [code].concat(shuf(pools().PUB, rnd)).forEach(function (c) {
+      if (out.length >= 3) return;
+      var o = PUBLIC_BY[c], t = pubTask(c);
+      if (!o || !t || t.length < 8 || cats[o.category] || hasName(t, o.name) || out.some(function (x) { return x.task === t; })) return;
+      cats[o.category] = 1; out.push({ name: o.name, task: t, sub: 'PUB', code: c });
+    });
+    return out;
+  }
+  function jobItems(code, rnd) {
+    var out = [], groups = {};
+    var rest = shuf(DB.jobs.map(function (j) { return j.code; }), rnd);
+    [code].concat(rest).forEach(function (c) {
+      if (out.length >= 3) return;
+      var p = jobPkg(c); if (!p || !p.job || groups[p.job.group]) return;
+      var tasks = (p.job.entryTasks || []).filter(function (t) { return t.length <= 48 && !hasName(t, p.job.name) && !out.some(function (x) { return x.task === t; }); });
+      if (!tasks.length) return;
+      groups[p.job.group] = 1; out.push({ name: p.job.name, task: tasks[Math.floor(rnd() * tasks.length)], sub: 'JOB', code: c });
+    });
+    return out;
+  }
+  function courseMatch(k) {
+    var code = pickFor(TODAY.idx)[k], day = TODAY.s;
+    var start = function () {
+      if (!TODAY || TODAY.s !== day || gmModal().classList.contains('hidden') || !GS || GS.course !== k) return;
+      var rnd = mulberry32(TODAY.idx * 613 + CK.indexOf(k) * 41 + 9), items, L = '직무', R = '하는 일';
+      if (k === 'IND') {
+        items = indItems(code, rnd); R = '하는 일'; L = '채용 직무';
+        if (items.length < 3) { items = indFallback(code, rnd); L = '산업'; R = '대표 분야'; }
+      } else if (k === 'PUB') { items = pubItems(code, rnd); L = '기관'; R = '주요 사업'; }
+      else { items = jobItems(code, rnd); R = '신입 첫 업무'; }
+      if (items.length < 3) { toast('짝짓기를 만들 데이터를 찾지 못했어요'); GV = 'CH'; GS = null; render2(); gmShow(); return; }
+      var fix = L === '채용 직무' ? '「' + nameOf('IND', code) + '」 산업 기업의 채용 직무와 하는 일을 짝지어 주세요!' : L + '과(와) ' + R + '을(를) 하나씩 눌러 짝을 지어 주세요!';
+      GS = { k: 'M', n: items.length, course: k, items: items, order: shuf(items.map(function (_, i) { return i; }), rnd), L: L, R: R, selJ: null, selT: null, done: {}, mis: 0, streak: 0, maxS: 0, say: fix };
+      GV = 'M'; render2(); gmShow();
+    };
+    GS = { course: k }; GV = 'WAIT'; render2(); gmShow();
+    if (k === 'IND') ensureIndustry(code).then(start, function () { start(); }); else start();
+  }
+  function courseDoneView() {
+    var R = GS.res, k = GS.course, got = R.got;
+    var h = gmBand('오늘의 ' + CN[k] + ' 완료!', '실수 ' + GS.mis + '번') + '<div class="disc-body">' + gmPiece(got, CN[k] + ' 짝짓기') + '<h3 class="disc-h3">오늘 맞춘 짝</h3><div class="gm-jobs">';
+    GS.items.forEach(function (it) {
+      var inner = '<b>' + esc(it.name) + '</b><span>' + esc(it.task) + '</span>';
+      h += '<div class="gm-job">' + (it.code ? '<button type="button" class="gm-jn" data-gm="detail" data-k="' + it.sub + '" data-code="' + esc(it.code) + '">' + inner + '</button>' + starButton(STAR[it.sub], it.code, it.name, true) : '<div class="gm-jn">' + inner + '</div>') + '</div>';
+    });
+    var code = pickFor(TODAY.idx)[k], next = CK.filter(function (x) { return !courseState(x).done; })[0];
+    h += '</div></div><div class="disc-foot">' + (next ? '<button type="button" class="btn primary" data-gm="course" data-k="' + next + '">다음: ' + CN[next] + ' 코스 →</button>' : (fitDone() ? '' : '<button type="button" class="btn primary" data-gm="fit">나의 핏 밸런스게임 →</button>')) +
+      '<div class="row2"><button type="button" class="btn ghost" data-gm="detail" data-k="' + k + '" data-code="' + esc(code) + '">오늘의 ' + CN[k] + ' 자세히</button><button type="button" class="btn ghost" data-gm="chub">챌린지 목록</button></div></div></div>';
+    return h;
+  }
+  function openCourse(k) {
+    var s = courseState(k);
+    if (s.q && (!s.rec || s.m !== undefined)) { GS = { k: 'CQ', course: k }; GV = 'CQ'; render2(); gmShow(); }
+    else courseMatch(k);
+  }
+  function goDetail(k, code) { gmClose(); if (k === 'IND') goIndustry(code); else if (k === 'PUB') goPublic(code); else goJob(code); }
+
+  /* ---- 나의 핏 밸런스게임: 선택을 축 점수로 쌓아 산업·기관 유형·직무를 추천(심리검사 아님, 탐색용) ---- */
+  /* 산업 축 [눈에 보이는 제품(+)/서비스(-), 기업 상대(+)/일반 소비자(-), 빠른 변화(+)/안정(-), 현장(+)/사무·디지털(-), 해외(+)/국내(-)] */
+  var IAX = [['제품·설비', '서비스·콘텐츠'], ['기업 고객', '일반 소비자'], ['빠른 변화', '안정적 흐름'], ['현장 중심', '사무·디지털'], ['해외 무대', '국내 밀착']];
+  var IV = ('+--+- ++-++ ++0++ 0+0+- ++-+- ++++0 +++++ +++0+ +++0+ +++0+ 0+0+- -++-0 +-+0+ +-+0+ ++0++ +++++ ++0++ ++-++ ++0+- 0--0- ' +
+    '-+0-+ -+0++ -+-++ -0-++ +--+- --+-0 +-0+0 --0+- +-+-+ +-++0 +--0- ++-0+ ++++0 ++++0 ---+- -+--- -0+-- --+-0 --0-- --+-- ' +
+    '-++-0 --+-+ --+-- ----- -+0-0 -++-0 -++-0 -++-0 --+-0 +-+-+ -+0-- -++-- ++--- --0+- -+-0- --++- ++-+- --0+- ---0- ---0-').split(' ');
+  var IQ = [
+    [0, '더 뿌듯한 순간은?', '내가 만든 물건이 매장에 놓였을 때', '내가 만든 서비스를 사람들이 매일 쓸 때'],
+    [1, '내 고객이 된다면?', '전문 지식을 가진 기업 담당자', '거리에서 만나는 일반 소비자'],
+    [2, '일하고 싶은 시장은?', '1년 뒤를 알 수 없이 빠르게 바뀌는 곳', '흐름을 예측하며 깊게 파는 곳'],
+    [3, '하루를 보낸다면?', '공장·현장·매장을 직접 누비기', '책상에서 화면과 문서로 일하기'],
+    [4, '끌리는 무대는?', '해외 고객·바이어와 영어 회의', '우리나라 사람들의 생활에 밀착'],
+    [0, '자랑하고 싶은 결과물은?', '손에 잡히는 부품·장비·완제품', '콘텐츠·플랫폼·상담 같은 무형의 가치'],
+    [1, '성과를 확인하는 방식은?', '큰 거래처와의 장기 계약 성사', '출시하자마자 쏟아지는 고객 후기'],
+    [2, '회사에서 더 원하는 것은?', '새 기술을 계속 배우는 긴장감', '오래 검증된 제도와 절차'],
+    [3, '문제가 생기면?', '바로 현장에 가서 눈으로 확인', '데이터와 자료를 모아 화면에서 분석'],
+    [4, '출장이 생긴다면?', '비행기 타고 해외 거점으로', '가까운 지역 고객을 자주 방문']
+  ];
+  /* 공공 축 [현장 서비스(+)/기획·정책(-), 산업·경제(+)/사람·생활(-), 기술·설비(+)/행정·소통(-), 연구·전문(+)/운영·집행(-)] — 기관 분류 단위 */
+  var PAX = [['현장 서비스', '기획·정책'], ['산업·경제 키우기', '사람·생활 돌보기'], ['기술·설비', '행정·소통'], ['연구·전문성', '운영·집행']];
+  var PV = { '해외남북교류': [-1, -1, -1, 0], '문화/생활': [0, -1, -1, 0], '편의서비스': [1, 1, 0, -1], '사회/복지': [1, -1, -1, -1], '생활/환경': [0, -1, 1, 0], '건강/보건': [1, -1, 0, 1], '교육/연구': [-1, 0, 1, 1], '산업/진흥': [-1, 1, -1, 0], '국가인프라': [1, 1, 1, -1], '공공/안전': [0, -1, 1, -1], '취업/직업': [1, 0, -1, -1] };
+  var PQ = [
+    [0, '공공기관에서 더 하고 싶은 일은?', '시민을 직접 만나 서비스 제공', '제도와 사업을 기획'],
+    [1, '내가 바꾸고 싶은 것은?', '기업과 산업의 경쟁력', '누군가의 생활과 삶의 질'],
+    [2, '더 잘 맞는 업무는?', '시설·시스템을 점검하고 개선', '사람을 조율하고 문서를 다듬기'],
+    [3, '전문가가 된다면?', '한 분야를 연구·분석하는 전문가', '사업이 차질 없이 돌아가게 하는 운영자'],
+    [0, '보람을 느끼는 장면은?', '창구에서 “덕분에 해결됐어요”', '내가 쓴 계획이 정책에 반영'],
+    [1, '관심 가는 뉴스는?', '수출·창업·신산업 지원', '복지·안전·문화 확대'],
+    [2, '배우고 싶은 것은?', '전기·토목·환경·IT 같은 기술', '행정·법·홍보·상담'],
+    [3, '일의 속도는?', '근거를 쌓아 깊이 검토', '정해진 일정에 맞춰 착착 집행']
+  ];
+  /* 직무대영역 ↔ 밸런스 성향 D(데이터)·M(사람)·I(아이디어)·P(설계) */
+  var JW = { '전략·기획·사업관리': [1, 0, 2, 2], '인사·조직·경영지원': [0, 3, 0, 2], '재무·회계': [3, 0, 0, 2], '금융·보험': [2, 2, 0, 1], '법무·공공행정·치안': [1, 1, 0, 3], '마케팅·홍보': [1, 3, 2, 0], '영업·커머스·고객서비스': [0, 3, 1, 0], '구매·공급망·물류': [1, 1, 0, 3], '연구개발·공학설계': [2, 0, 3, 0], '생산·공정·품질·설비': [2, 0, 0, 3], 'IT·소프트웨어·보안': [3, 0, 2, 1], '데이터·AI': [3, 0, 2, 0], '디자인': [0, 1, 3, 0], '콘텐츠·미디어·문화예술': [0, 2, 3, 0], '교육·상담·복지·연구': [1, 3, 1, 0], '보건·의료': [2, 2, 0, 1], '건설·건축·부동산': [1, 1, 1, 3], '환경·에너지·산업안전': [2, 0, 1, 2], '관광·외식·스포츠·뷰티': [0, 3, 2, 0], '항공·철도·선박 운항': [1, 1, 0, 3], '농림·축산·수산': [1, 0, 2, 2] };
+  function fitNext() {
+    var f = fitGet(), qs = [];
+    var ni = (f.n.IND || 0) % IQ.length, np = (f.n.PUB || 0) % PQ.length, nj = (f.n.JOB || 0) % BQ.length;
+    qs.push({ t: 'IND', i: ni, q: IQ[ni][1], o: [IQ[ni][2], IQ[ni][3]] });
+    qs.push({ t: 'PUB', i: np, q: PQ[np][1], o: [PQ[np][2], PQ[np][3]] });
+    var ji = shuf(BQ.map(function (_, i) { return i; }), mulberry32(4129))[nj];
+    qs.push({ t: 'JOB', i: ji, q: BQ[ji].q, o: [BQ[ji].a[0], BQ[ji].b[0]] });
+    return qs;
+  }
+  function startFit() { GS = { k: 'F', qs: fitNext(), i: 0, cur: null }; GV = 'F'; render2(); gmShow(); }
+  function fitView() {
+    var q = GS.qs[GS.i], dots = '';
+    for (var k = 0; k < 3; k++) dots += '<i class="' + (k < GS.i ? 'done' : (k === GS.i ? 'now' : '')) + '"></i>';
+    var h = gmBand('나의 핏 밸런스게임', (GS.i + 1) + ' / 3') + '<div class="disc-body"><div class="gm-dots" role="img" aria-label="3문항 중 ' + (GS.i + 1) + '번째">' + dots + '</div><div class="gm-tag">' + CN[q.t] + ' 핏</div><div class="gm-q" id="gmQ">' + esc(q.q) + '</div><div class="gm-opts">';
+    q.o.forEach(function (x, n) {
+      var cls = GS.cur === null ? '' : (GS.cur === n ? ' on' : ' dim');
+      h += '<button type="button" class="gm-opt' + cls + '" data-gm="fpick" data-n="' + n + '"' + (GS.cur === null ? '' : ' disabled') + '><span class="gm-ab" aria-hidden="true">' + (n ? 'B' : 'A') + '</span><span class="gm-ot">' + esc(x) + '</span></button>';
+    });
+    h += '</div>' + gmSay(GS.cur === null ? '끌리는 쪽을 골라 주세요. 정답은 없어요!' : '좋아요, 기록했어요!', 'gmSay') + '</div><div class="disc-foot">';
+    h += GS.cur !== null ? '<button type="button" class="btn primary" data-gm="fnext">' + (GS.i === 2 ? '완료 →' : '다음 →') + '</button>' : '<button type="button" class="btn ghost" data-gm="chub">그만하기</button>';
+    return h + '</div></div>';
+  }
+  function fitPick(n) {
+    if (GS.cur !== null) return;
+    var q = GS.qs[GS.i], f = fitGet(); GS.cur = n;
+    if (q.t === 'JOB') { var tag = (n ? BQ[q.i].b : BQ[q.i].a)[1]; f.job[tag] = (f.job[tag] || 0) + 1; }
+    else f[q.t === 'IND' ? 'ind' : 'pub'][q.i] = n ? -1 : 1;
+    f.n[q.t] = (f.n[q.t] || 0) + 1; LS.set(FITKEY, f);
+    render2(); var nx = gmModal().querySelector('[data-gm="fnext"]'); if (nx) nx.focus();
+  }
+  function fitFinish() {
+    var r = gmReward('b'); chSet('fit', 1); try { pzAfter(); } catch (e) { } renderHome();
+    if (fitReady(fitGet())) { GV = 'FR'; GS = { k: 'FR', got: r.got }; } else { GV = 'CH'; GS = null; toast(r.got ? '🧩 퍼즐 조각 +1! 결과까지 조금 더 모아요' : '기록했어요. 결과까지 조금 더 모아요'); }
+    render2(); gmShow();
+  }
+  function axisVec(ans, bank, n) {
+    var s = [], c = [], i; for (i = 0; i < n; i++) { s.push(0); c.push(0); }
+    Object.keys(ans).forEach(function (k) { var q = bank[k]; if (q) { s[q[0]] += ans[k]; c[q[0]]++; } });
+    return s.map(function (v, j) { return c[j] ? v / c[j] : 0; });
+  }
+  function cosine(a, b) { var d = 0, x = 0, y = 0, i; for (i = 0; i < a.length; i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; } return x && y ? d / Math.sqrt(x * y) : 0; }
+  function why(u, t, names) {
+    return u.map(function (v, i) { return { s: v * t[i], n: names[i][v > 0 ? 0 : 1] }; }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 2).map(function (x) { return x.n; }).join(' · ');
+  }
+  function fitResult() {
+    var f = fitGet(), ui = axisVec(f.ind, IQ, 5), up = axisVec(f.pub, PQ, 4), rnd = mulberry32(977), pool = poolSets(), out = { IND: [], PUB: [], JOB: [] };
+    var groups = {};
+    shuf(DB.industries, rnd).map(function (i) {
+      var v = (IV[parseInt(i.code.slice(1), 10) - 1] || '00000').split('').map(function (c) { return c === '+' ? 1 : c === '-' ? -1 : 0; });
+      return { i: i, v: v, s: cosine(ui, v) };
+    }).sort(function (a, b) { return b.s - a.s; }).forEach(function (x) {
+      if (out.IND.length >= 3 || groups[x.i.group] || !pool.IND[x.i.code]) return;
+      groups[x.i.group] = 1; out.IND.push({ code: x.i.code, name: x.i.name, sub: why(ui, x.v, IAX) || x.i.group });
+    });
+    Object.keys(PV).map(function (c) { return { c: c, s: cosine(up, PV[c]) }; }).sort(function (a, b) { return b.s - a.s; }).forEach(function (x) {
+      if (out.PUB.length >= 3) return;
+      var code = shuf(pools().PUB.filter(function (p) { return PUBLIC_BY[p].category === x.c; }), mulberry32(31))[0];
+      if (code) out.PUB.push({ code: code, name: PUBLIC_BY[code].name, type: x.c, sub: why(up, PV[x.c], PAX) || x.c });
+    });
+    var cnt = GKEYS.map(function (k) { return f.job[k] || 0; });
+    Object.keys(JW).map(function (g) { return { g: g, s: cosine(cnt, JW[g]) }; }).sort(function (a, b) { return b.s - a.s; }).forEach(function (x) {
+      if (out.JOB.length >= 3) return;
+      var list = DB.jobs.filter(function (j) { return j.group === x.g && pool.JOB[j.code]; }); if (!list.length) return;
+      var j = shuf(list, mulberry32(53))[0], top = GKEYS.map(function (k, i) { return { k: k, s: cnt[i] * JW[x.g][i] }; }).sort(function (a, b) { return b.s - a.s; })[0];
+      out.JOB.push({ code: j.code, name: j.name, sub: x.g + ' · ' + GT[top.k].t + ' 성향' });
+    });
+    return out;
+  }
+  function fitResView() {
+    var R = fitResult(), f = fitGet(), total = CK.reduce(function (a, k) { return a + (f.n[k] || 0); }, 0);
+    var h = gmBand('나의 핏 결과', total + '개의 선택 기준') + '<div class="disc-body">' + (GS.got ? gmPiece(true, '밸런스 게임') : '');
+    h += '<div class="gm-title"><b>나의 조합</b><em>' + esc([R.IND[0] && R.IND[0].name, R.PUB[0] && R.PUB[0].type + ' 기관', R.JOB[0] && R.JOB[0].name].filter(Boolean).join(' × ')) + '</em></div>';
+    [['IND', '잘 맞을 수 있는 산업'], ['PUB', '잘 맞을 수 있는 공공기관 유형'], ['JOB', '잘 맞을 수 있는 직무']].forEach(function (s) {
+      h += '<h3 class="disc-h3">' + s[1] + '</h3><div class="gm-jobs">';
+      R[s[0]].forEach(function (x, i) {
+        h += '<div class="gm-job"><button type="button" class="gm-jn" data-gm="detail" data-k="' + s[0] + '" data-code="' + esc(x.code) + '"><b>' + (i + 1) + '. ' + esc(s[0] === 'PUB' ? x.type + ' · 예: ' + x.name : x.name) + '</b><span>' + esc(x.sub) + ' · 자세히 ›</span></button>' + starButton(STAR[s[0]], x.code, x.name, true) + '</div>';
+      });
+      h += '</div>';
+    });
+    h += '<p class="muted small">재미로 방향을 좁혀 보는 탐색용 결과예요. 검증된 심리검사가 아니므로 진단 탭의 결과, <a href="https://www.work.go.kr/ext_userguide/html/WUserGuide01.html" target="_blank" rel="noopener">워크넷 직업심리검사</a>, 상담과 함께 확인하세요.</p>';
+    h += '</div><div class="disc-foot"><button type="button" class="btn primary" data-gm="fit">3문항 더 풀기</button><div class="row2"><button type="button" class="btn ghost" data-gm="fitreset">처음부터 다시</button><button type="button" class="btn ghost" data-gm="chub">챌린지 목록</button></div></div></div>';
     return h;
   }
   function chOpen() {
@@ -7202,15 +7423,10 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     GV = 'CH'; GS = null; render2(); gmShow();
   }
   window.__disc = { open: open, chOpen: chOpen };
-  function chGo(n) {   /* 0 퀴즈 · 1 밸런스 · 2 짝짓기 — 순서 없이 선택 */
-    if (n === 0) { GV = 'CQ'; GS = null; render2(); gmShow(); }
-    else if (n === 1) { startB(3, true); render2(); gmShow(); }
-    else if (n === 2) { if (startM(3, true)) { render2(); gmShow(); } else { toast('짝짓기를 만들 데이터를 찾지 못했어요'); GV = 'CH'; render2(); } }
-  }
   /* ---- 공통 ---- */
   function render2() {
     var m = gmModal(); if (!m) return;
-    m.innerHTML = GV === 'CH' ? chView() : GV === 'CQ' ? cqView() : GV === 'HUB' ? hubView() : GV === 'B' ? bView() : GV === 'BR' ? brView() : GV === 'M' ? mView() : GV === 'MR' ? mrView() : hubView();
+    m.innerHTML = GV === 'CH' ? chView() : GV === 'CQ' ? cqView() : GV === 'CD' ? courseDoneView() : GV === 'F' ? fitView() : GV === 'FR' ? fitResView() : GV === 'WAIT' ? gmBand('오늘의 챌린지', '불러오는 중') + '<div class="disc-body">' + gmSay('짝짓기를 준비하고 있어요…') + '</div></div>' : GV === 'HUB' ? hubView() : GV === 'B' ? bView() : GV === 'BR' ? brView() : GV === 'M' ? mView() : GV === 'MR' ? mrView() : hubView();
   }
   function gmShow(focusTitle) { var m = gmModal(); m.classList.remove('hidden'); document.body.classList.add('disc-open'); if (focusTitle !== false) { var t = document.getElementById('gmTitle'); if (t) t.focus(); } }
   function gmOpen() {
@@ -7234,8 +7450,15 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
       if (a === 'close') gmClose();
       else if (a === 'hub') { GV = 'HUB'; GS = null; render2(); gmShow(); }
       else if (a === 'chub') { GV = 'CH'; GS = null; render2(); gmShow(); }
-      else if (a === 'chgo') { chGo(Number(b.getAttribute('data-n'))); }
-      else if (a === 'cqa') { var qr = quizRecord(Number(b.getAttribute('data-n')), false); if (qr) { renderHome(); render2(); var qb = m.querySelector('.disc-res'); if (qb) { qb.setAttribute('tabindex', '-1'); qb.focus(); } } }
+      else if (a === 'course') { openCourse(b.getAttribute('data-k')); }
+      else if (a === 'cmatch') { courseMatch(GS.course); }
+      else if (a === 'cqa') { if (courseAnswer(Number(b.getAttribute('data-n')))) { renderHome(); render2(); var qb = m.querySelector('.disc-res'); if (qb) { qb.setAttribute('tabindex', '-1'); qb.focus(); } } }
+      else if (a === 'fit') { startFit(); }
+      else if (a === 'fpick') { fitPick(Number(b.getAttribute('data-n'))); }
+      else if (a === 'fnext') { if (GS.i >= 2) fitFinish(); else { GS.i++; GS.cur = null; render2(); var fq = document.getElementById('gmQ'); if (fq) { fq.setAttribute('tabindex', '-1'); fq.focus(); } } }
+      else if (a === 'fitres') { GS = { k: 'FR' }; GV = 'FR'; render2(); gmShow(); }
+      else if (a === 'fitreset') { if (window.confirm('핏 밸런스게임의 선택 기록을 지우고 처음부터 할까요?')) { LS.set(FITKEY, {}); startFit(); } }
+      else if (a === 'detail') { goDetail(b.getAttribute('data-k'), b.getAttribute('data-code')); }
       else if (a === 'bonus') { gmClose(); open('QUIZ'); }
       else if (a === 'startB') { startB(); render2(); gmShow(); }
       else if (a === 'startM') { if (startM()) { render2(); gmShow(); } else { toast('게임을 만들 데이터를 찾지 못했어요'); render2(); } }
@@ -7537,7 +7760,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   ];
   var CH_BY = {}; CHARS.forEach(function (c) { CH_BY[c.k] = c; });
   var TIPS = {
-    'homePage:DISC': ['“오늘의 발견”이에요. 산업·공공·직무 카드와 챌린지를 하나씩 열 때마다 퍼즐 조각이 붙어요 🧩', '챌린지(퀴즈·밸런스·짝짓기)는 하나 마칠 때마다 조각을 받아요. 기사 탭에서는 오늘의 기사를 볼 수 있어요.', '마음에 드는 카드는 열어서 ☆ 찜하면 “진로 결정”에 모여요.'],
+    'homePage:DISC': ['“오늘의 발견”이에요. 산업·공공·직무 카드와 챌린지를 하나씩 열 때마다 퍼즐 조각이 붙어요 🧩', '챌린지는 산업·공공·직무 코스와 나의 핏 밸런스게임이에요. 마칠 때 조각을 받아요. 기사 탭에서는 오늘의 기사를 볼 수 있어요.', '마음에 드는 카드는 열어서 ☆ 찜하면 “진로 결정”에 모여요.'],
     'homePage:DS': ['“오늘의 실행”이에요. 진로 결정에서 목표를 정하면 오늘 할 일이 여기에 나와요.', '하루 1개씩 체크하면 돼요. 밀린 일은 자동으로 일정을 조정해 줘요.', '아직 목표가 없다면 아래 버튼으로 “진로 결정”에 가 보세요.'],
     'homePage:GUIDE': ['“활용 방법”이에요. 순서는 정해져 있지 않으니 궁금한 곳부터 시작하세요.', '진단→학과→산업→직무→진로 결정 순으로 둘러보면 가장 자연스러워요.', '찜한 항목은 어디서 시작해도 “진로 결정”에 모여요.'],
     'homePage:LOOK': ['“내 취향”이에요. 요정·색상·글꼴을 내 취향대로 바꿀 수 있어요.', '꾸미기 행을 누르면 바로 바꿀 수 있고, 설정은 이 기기에만 저장돼요.'],
@@ -7558,7 +7781,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   var GUIDE = ['① 진단으로 나를 알아보고 (선택: 학과 탐색)', '② 산업·직무를 둘러보며 ☆ 찜하기', '③ “진로 결정”에서 목표 1개 정하기', '④ “내 로드맵”에서 오늘의 실행 체크하기', '순서는 정해져 있지 않아요. 궁금한 곳부터 시작해도 괜찮아요.'];
   var ACTIONS = { 'homePage:DISC': ['진단 시작하기', 'diagnosisPage'], 'homePage:DS': ['진로 결정 가기', 'preparePage'], 'homePage:GUIDE': ['진단 시작하기', 'diagnosisPage'], diagnosisPage: ['학과 탐색 보기', 'majorPage'], majorPage: ['산업 탐색 가기', 'industryPage'], industryPage: ['직무 탐색 가기', 'jobPage'], publicPage: ['직무 탐색 가기', 'jobPage'], jobPage: ['진로 결정 가기', 'preparePage'], preparePage: ['내 로드맵 보기', 'roadmapPage'] };
   var TOUR = {
-    'homePage:DISC': [['#homeKind', '바로가기 버튼', '오늘의 발견·오늘의 실행·활용 방법·내 취향 중 보고 싶은 것을 눌러 골라요.'], ['#discList', '오늘의 발견', '산업·공공·직무 카드를 열고 ☆ 찜하면 진로 결정에 모여요. 열 때마다 퍼즐 조각이 붙어요. 위 탭의 “기사”에서 오늘의 기사도 볼 수 있어요.'], ['#discList [data-disc="CHAL"]', '오늘의 챌린지', '퀴즈·밸런스·짝짓기 중 하고 싶은 것을 골라요. 마칠 때마다 퍼즐 조각을 받아요.']],
+    'homePage:DISC': [['#homeKind', '바로가기 버튼', '오늘의 발견·오늘의 실행·활용 방법·내 취향 중 보고 싶은 것을 눌러 골라요.'], ['#discList', '오늘의 발견', '산업·공공·직무 카드를 열고 ☆ 찜하면 진로 결정에 모여요. 열 때마다 퍼즐 조각이 붙어요. 위 탭의 “기사”에서 오늘의 기사도 볼 수 있어요.'], ['#discList [data-disc="CHAL"]', '오늘의 챌린지', '오늘의 산업·공공·직무 코스(퀴즈+짝짓기)와 나의 핏 밸런스게임 중에서 골라요.']],
     'homePage:DS': [['#homeKind', '바로가기 버튼', '다른 버튼을 누르면 화면과 요정 안내가 함께 바뀌어요.'], ['#dsHead', '오늘의 실행', '진로 결정 후 오늘 할 일이 여기에 나와요.'], ['#dsList', '매일 한 가지 체크', '하루 1개씩 체크해 보세요. 밀린 일은 자동 조정돼요.']],
     'homePage:GUIDE': [['#homeKind', '바로가기 버튼', '다른 버튼을 누르면 화면과 요정 안내가 함께 바뀌어요.'], ['#guideBox .guide-free', '순서는 자유', '어디서 시작해도 괜찮아요.'], ['#guideBox', '각 탐색 소개', '진단·학과·산업·직무·진로 결정이 어떤 기능인지 확인해요.']],
     'homePage:LOOK': [['#homeKind', '바로가기 버튼', '다른 버튼을 누르면 화면과 요정 안내가 함께 바뀌어요.'], ['#lookPuzzle [data-disc="BOOK"]', '내 퍼즐', '모은 조각으로 집·자동차 같은 퍼즐을 완성해요.'], ['#lookRow', '꾸미기', '요정, 색상, 글꼴을 바꿀 수 있어요. 눌러서 열어 보세요.']],
