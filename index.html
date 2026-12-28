@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.241 (2026-12-28): 화면 읽어주기 추가 — 헤더 [🔊 읽어주기], 일시정지·속도·정지, 기기 내장 음성 사용. sw.js v132 -->
 <!-- v12.237 (2026-11-29): 설치 안내 배너 — 구글 플레이 헬퍼탐 앱(com.helper83.*)에서 열린 화면에는 "Chrome으로 열기" 안내를 띄우지 않음 -->
 <!-- v12.236 (2026-11-29): 설치 안내 배너 추가 — 인앱 브라우저·커스텀 탭에서 Chrome으로 열기 유도, 안드로이드 Chrome 설치 버튼, iOS 홈 화면 추가 안내(설치형 앱에서는 표시 안 함, 나중에=7일 숨김). manifest·sw.js 변경 없음 -->
 <!-- v12.235 (2026-11-29): 퍼즐 인증 배지를 "내 배지"에서 "내 퍼즐"로 이동 — 내 퍼즐에 [진행 중인 퍼즐]·[퍼즐 인증 배지] 버튼을 두고, 내 배지에는 활동 배지만 표시 -->
@@ -7924,6 +7925,146 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   window.addEventListener('beforeprint', function () { PRE = []; document.querySelectorAll('details.fx,details.fx-learn,details.fx-co').forEach(function (x) { PRE.push([x, x.open]); x.open = true; }); });
   window.addEventListener('afterprint', function () { (PRE || []).forEach(function (a) { a[0].open = a[1]; }); PRE = null; });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script>
+/* v12.241 화면 읽어주기: 지금 화면의 보이는 글을 기기 내장 한국어 음성으로 읽어 줌(앱 서버 전송·비용 없음). 접힌 구역은 제목만 읽음 */
+(function () {
+  'use strict';
+  var synth = window.speechSynthesis, Utter = window.SpeechSynthesisUtterance;
+  var head = document.querySelector('#siteHeader .head-row');
+  if (!synth || !Utter || !head) return;
+  var KEY = 'visionhr_tts_rate_v1', RATES = [1, 1.2, 1.5, 0.8];
+  var rate = 1; try { rate = +localStorage.getItem(KEY) || 1; } catch (e) {}
+  if (RATES.indexOf(rate) < 0) rate = 1;
+  var SKIP = 'script,style,noscript,svg,select,input,textarea,nav,[aria-hidden="true"],.kindbar,.sub-back,.fx-tools';
+  var queue = [], at = 0, run = 0, playing = false, paused = false, mark = null, cur = null;
+
+  var st = document.createElement('style');
+  st.textContent = '#ttsOpen{flex:0 0 auto;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;margin-left:auto}' +
+    '#ttsBar{display:flex;gap:8px;justify-content:center;align-items:center;padding:4px 12px 8px}#ttsBar[hidden]{display:none}' +
+    '#ttsBar button{min-height:44px;min-width:72px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}' +
+    '.tts-now{outline:3px solid var(--primary-ink);outline-offset:2px;border-radius:6px}';
+  document.head.appendChild(st);
+
+  function btn(id, text) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.textContent = text; return b; }
+  var open = btn('ttsOpen', '🔊 읽어주기'); open.className = 'no-print';
+  open.setAttribute('aria-label', '이 화면 읽어주기');
+  head.appendChild(open);
+  var bar = document.createElement('div'); bar.id = 'ttsBar'; bar.className = 'no-print'; bar.hidden = true;
+  bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '읽어주기 조작');
+  var pause = btn('ttsPause', '일시정지'), stopB = btn('ttsStop', '정지'), speed = btn('ttsRate', '속도 ' + rate + '배');
+  bar.appendChild(pause); bar.appendChild(speed); bar.appendChild(stopB);
+  head.parentNode.insertBefore(bar, head.nextSibling);
+
+  function shown(el) {
+    if (el.checkVisibility) return el.checkVisibility({ visibilityProperty: true });
+    return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  }
+  function clean(t) {
+    return t.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ').replace(/[›▶▼▲↑↓→←★☆✓✔•·|]/g, ', ').replace(/\s+/g, ' ').replace(/( ,)+/g, ',').trim();
+  }
+  /* 긴 글은 Chrome이 중간에 끊으므로 150자 이하 조각으로 나눔 */
+  function split(t) {
+    var out = [];
+    while (t.length > 150) {
+      var h = t.slice(0, 150), i = Math.max(h.lastIndexOf('. '), h.lastIndexOf('? '), h.lastIndexOf('! '));
+      if (i < 40) i = h.lastIndexOf(', ');
+      if (i < 40) i = h.lastIndexOf(' ');
+      if (i < 40) i = 149;
+      out.push(t.slice(0, i + 1).trim()); t = t.slice(i + 1).trim();
+    }
+    if (t) out.push(t);
+    return out;
+  }
+  function collect(root) {
+    var list = [], buf = '', owner = null;
+    function flush() {
+      var t = clean(buf); buf = '';
+      if (/[0-9A-Za-z가-힣]/.test(t)) split(t).forEach(function (c) { list.push({ text: c, el: owner }); });
+    }
+    (function walk(node, block) {
+      Array.prototype.forEach.call(node.childNodes, function (n) {
+        if (n.nodeType === 3) {
+          if (!n.nodeValue.trim()) { buf += ' '; return; }
+          if (owner !== block) { flush(); owner = block; }
+          buf += n.nodeValue; return;
+        }
+        if (n.nodeType !== 1 || n.matches(SKIP)) return;
+        var disp = getComputedStyle(n).display;
+        if (disp === 'contents') { walk(n, block); return; }
+        if (!shown(n)) return;
+        if (n.tagName === 'DETAILS' && !n.open) {
+          var sm = n.querySelector(':scope > summary'); if (sm) { flush(); walk(sm, sm); flush(); } return;
+        }
+        var isBlock = disp.indexOf('inline') !== 0 || n.tagName === 'BUTTON';
+        if (isBlock) flush();
+        walk(n, isBlock ? n : block);
+        if (isBlock) flush(); else buf += ' ';
+      });
+    })(root, root);
+    flush();
+    return list;
+  }
+  function voice() {
+    var v = synth.getVoices().filter(function (x) { return /^ko/i.test(x.lang); });
+    return v.filter(function (x) { return x.localService; })[0] || v[0] || null;
+  }
+  function unmark() { if (mark) mark.classList.remove('tts-now'); mark = null; }
+  function highlight(el) {
+    if (el === mark) return;
+    unmark(); if (!el || !el.isConnected || el.classList.contains('page')) return;
+    mark = el; el.classList.add('tts-now');
+    var r = el.getBoundingClientRect(), top = document.getElementById('siteHeader').offsetHeight;
+    if (r.top < top || r.bottom > window.innerHeight - 90) window.scrollBy(0, r.top - top - 16);
+  }
+  function stop() {
+    run++; playing = false; paused = false; queue = []; cur = null; synth.cancel(); unmark();
+    bar.hidden = true; pause.textContent = '일시정지'; open.setAttribute('aria-expanded', 'false');
+  }
+  function say(my) {
+    if (my !== run) return;
+    if (at >= queue.length) { stop(); return; }
+    var item = queue[at], u = new Utter(item.text), v = voice();
+    u.lang = 'ko-KR'; u.rate = rate; if (v) u.voice = v;
+    u.onend = function () { if (my === run) { at++; say(my); } };
+    u.onerror = function (e) {
+      if (my !== run || e.error === 'interrupted' || e.error === 'canceled') return;
+      stop(); if (window.toast) window.toast('이 기기에서는 음성 읽기를 시작할 수 없어요. 휴대폰의 한국어 음성(TTS) 설정을 확인해 주세요.');
+    };
+    cur = u; /* 참조를 유지하지 않으면 일부 Chrome에서 onend가 오지 않음 */
+    highlight(item.el); synth.speak(u);
+  }
+  /* Android Chrome은 pause()가 동작하지 않아, 취소 후 같은 문장부터 다시 읽는 방식 사용 */
+  function restart() { run++; var my = run; synth.cancel(); setTimeout(function () { say(my); }, 80); }
+  function start() {
+    var page = document.querySelector('.page.active'); if (!page) return;
+    stop(); queue = collect(page); if (!queue.length) return;
+    /* 화면을 내려 둔 상태면 지금 보이는 곳부터 */
+    var top = document.getElementById('siteHeader').offsetHeight; at = 0;
+    if (window.pageYOffset > 100) for (var i = 0; i < queue.length; i++) { if (queue[i].el !== page && queue[i].el.getBoundingClientRect().top >= top) { at = i; break; } }
+    playing = true; bar.hidden = false; open.setAttribute('aria-expanded', 'true');
+    run++; synth.cancel(); say(run); /* iOS는 터치 직후 바로 speak 해야 소리가 남 */
+  }
+  open.addEventListener('click', function () { if (playing) stop(); else start(); });
+  stopB.addEventListener('click', stop);
+  pause.addEventListener('click', function () {
+    if (!playing) return;
+    paused = !paused; pause.textContent = paused ? '계속 듣기' : '일시정지';
+    if (paused) { run++; synth.cancel(); } else restart();
+  });
+  speed.addEventListener('click', function () {
+    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; speed.textContent = '속도 ' + rate + '배';
+    try { localStorage.setItem(KEY, String(rate)); } catch (e) {}
+    if (playing && !paused) restart();
+  });
+  /* 화면을 옮기거나 앱을 벗어나면 멈춤 */
+  var seen = new MutationObserver(function (ms) {
+    if (playing && ms.some(function (m) { return m.target.classList.contains('page') && (' ' + m.oldValue + ' ').indexOf(' active ') >= 0 && !m.target.classList.contains('active'); })) stop();
+  });
+  document.querySelectorAll('.page').forEach(function (p) { seen.observe(p, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }); });
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('beforeprint', stop);
 })();
 </script>
 </body>
