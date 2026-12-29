@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.245 (2026-12-29): 성취 연출(정답 체크·오답 흔들림·짝 연결선·결과 뒤집기·진단 후보 순차 공개·막대 차오름·색종이·로드맵 깃발·홈 챌린지 빛). sw.js v136 -->
 <!-- v12.244 (2026-12-29): 전 화면 공통 움직임 효과(누름·등장·전환·상단 메뉴 표시·팝업·저장 반응). sw.js v135 -->
 <!-- v12.243 (2026-12-29): 핏 추천 점수 정정 — 관광·호텔·레저(F36)를 일반 소비자·현장 중심으로. sw.js v134 -->
 <!-- v12.242 (2026-12-29): 오늘의 챌린지 개편 — 산업·공공·직무 3코스(퀴즈+짝짓기), 나의 핏 밸런스게임(산업·기관 유형·직무 추천). sw.js v133 -->
@@ -8368,6 +8369,145 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
         b.animate([{ scale: '1' }, { scale: '1.14' }, { scale: '1' }], { duration: 280, easing: EASE });
     }, 0);
   }, true);
+  queue();
+})();
+</script>
+<!-- v12.245 성취 연출(홈·진단·진로 결정) -->
+<style>
+.fxm-check{margin-left:auto;flex:none;width:24px;height:24px}
+.fxm-lines{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fxm-confetti{position:fixed;z-index:1100;top:-12px;width:8px;height:12px;border-radius:2px;pointer-events:none}
+.fxm-flag{display:inline-block;margin-right:3px}
+.fxm-shine{position:relative;overflow:hidden}
+.fxm-shine>.fxm-ray{position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;opacity:0;background:linear-gradient(100deg,transparent,rgba(255,224,140,.55),transparent)}
+@media print{.fxm-confetti,.fxm-lines,.fxm-ray{display:none!important}}
+</style>
+<script>
+(function () {
+  if (!Element.prototype.animate) return;
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function calm() { return mq && mq.matches; }
+  var EASE = 'cubic-bezier(.2,.8,.2,1)', NS = 'http://www.w3.org/2000/svg';
+  var seen = new WeakSet(), pairs = 0, party = {}, shined = false, lastPage = null;
+  function fresh(sel, fn) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el, i) {
+      if (seen.has(el) || !el.getClientRects().length) return;
+      seen.add(el); fn(el, i);
+    });
+  }
+  function svg(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function draw(path, len, ms, delay) {
+    path.style.strokeDasharray = len; 
+    path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: ms, delay: delay || 0, easing: EASE, fill: 'backwards' });
+  }
+  function confetti() {
+    if (calm()) return;
+    var colors = ['#2F9E5B', '#2563eb', '#F0C27B', '#E0607E', '#8B5CF6'];
+    for (var i = 0; i < 44; i++) (function (i) {
+      var c = document.createElement('i'); c.className = 'fxm-confetti'; c.setAttribute('aria-hidden', 'true');
+      c.style.left = (Math.random() * 98) + 'vw'; c.style.background = colors[i % colors.length];
+      document.body.appendChild(c);
+      var a = c.animate([{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: (Math.random() * 120 - 60) + 'px ' + (55 + Math.random() * 40) + 'vh', rotate: (Math.random() * 720 - 360) + 'deg', opacity: 0 }],
+        { duration: 1300 + Math.random() * 700, delay: Math.random() * 200, easing: 'cubic-bezier(.3,.4,.6,1)', fill: 'both' });
+      a.onfinish = function () { c.remove(); };
+    })(i);
+  }
+  function check() {
+    if (calm()) return;
+    /* 퀴즈: 정답은 체크가 그려지고, 오답은 흔들림 */
+    fresh('.gm-opt.ok', function (el) {
+      var v = svg('svg', { viewBox: '0 0 24 24', 'class': 'fxm-check', 'aria-hidden': 'true' });
+      var path = svg('path', { d: 'M5 13l4 4L19 7', fill: 'none', stroke: '#2F9E5B', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      v.appendChild(path); el.appendChild(v); draw(path, 22, 420, 80);
+      el.animate([{ scale: '1' }, { scale: '1.03' }, { scale: '1' }], { duration: 360, easing: EASE });
+    });
+    fresh('.gm-opt.bad', function (el) {
+      el.animate([{ translate: '0 0' }, { translate: '-7px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0 0' }], { duration: 380 });
+    });
+    /* 짝짓기: 맞힌 두 카드를 선으로 잇기 */
+    var box = document.querySelector('.disc-modal:not(.hidden) .gm-m');
+    if (!box) pairs = 0;
+    else {
+      var nums = box.querySelectorAll('.gm-col:first-child .gm-mb.ok .gm-n'), max = 0;
+      Array.prototype.forEach.call(nums, function (n) { max = Math.max(max, +n.textContent || 0); });
+      if (max > pairs) {
+        var ends = Array.prototype.filter.call(box.querySelectorAll('.gm-mb.ok'), function (b) { var n = b.querySelector('.gm-n'); return n && +n.textContent === max; });
+        if (ends.length === 2) {
+          var o = box.getBoundingClientRect(), a = ends[0].getBoundingClientRect(), t = ends[1].getBoundingClientRect();
+          ends.forEach(function (b) { b.animate([{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], { duration: 420, easing: EASE }); });
+          if (t.left >= a.right) {
+            box.style.position = 'relative';
+            var x1 = a.right - o.left - 14, y1 = a.top + a.height / 2 - o.top, x2 = t.left - o.left + 14, y2 = t.top + t.height / 2 - o.top, mx = (x1 + x2) / 2;
+            var v = svg('svg', { 'class': 'fxm-lines', 'aria-hidden': 'true' });
+            var path = svg('path', { d: 'M' + x1 + ' ' + y1 + 'C' + mx + ' ' + y1 + ' ' + mx + ' ' + y2 + ' ' + x2 + ' ' + y2, fill: 'none', stroke: '#2F9E5B', 'stroke-width': 4, 'stroke-linecap': 'round' });
+            v.appendChild(path); box.appendChild(v); draw(path, path.getTotalLength(), 420);
+            v.animate([{ opacity: 1 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 1300, fill: 'forwards' }).onfinish = function () { v.remove(); };
+          }
+        }
+      }
+      pairs = max;
+    }
+    /* 핏 결과: 조합 카드가 뒤집히며 공개 */
+    fresh('.disc-card .gm-title', function (el) {
+      el.animate([{ transform: 'perspective(600px) rotateX(-90deg)', opacity: 0 }, { transform: 'perspective(600px) rotateX(0)', opacity: 1 }], { duration: 550, delay: 150, easing: EASE, fill: 'backwards' });
+    });
+    /* 막대는 차오르고 점수는 올라감 */
+    fresh('.disc-bar .bar i,.gm-bar .bar i,.bar .t i', function (el) {
+      el.style.transformOrigin = 'left center';
+      el.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: 800, delay: 120, easing: EASE, fill: 'backwards' });
+    });
+    fresh('.bar .v', function (el) {
+      var txt = el.textContent.trim(); if (!/^\d+$/.test(txt)) return;
+      var end = +txt, t0 = performance.now();
+      (function step(now) {
+        var k = Math.min(1, Math.max(0, (now - t0) / 800));
+        el.textContent = k < 1 ? Math.round(end * (1 - Math.pow(1 - k, 3))) : txt;
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    });
+    /* 진단 결과: 후보 카드가 순위대로 나타남 */
+    fresh('#diagnosisResult .candidate-card', function (el, i) {
+      el.animate([{ opacity: 0, translate: '0 22px', scale: '.97' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: 420, delay: 250 + Math.min(i, 8) * 110, easing: EASE, fill: 'backwards' });
+      var rank = el.querySelector('.candidate-rank');
+      if (rank) rank.animate([{ scale: '0' }, { scale: '1.25' }, { scale: '1' }], { duration: 420, delay: 550 + Math.min(i, 8) * 110, easing: EASE, fill: 'backwards' });
+    });
+    /* 코스 완료: 색종이 1회 */
+    var title = document.querySelector('.disc-modal:not(.hidden) #gmTitle');
+    if (title && /완료!/.test(title.textContent) && !party[title.textContent]) { party[title.textContent] = 1; confetti(); }
+    /* 진로 결정: 로드맵 단계가 차례로 나타나고 출발 깃발 */
+    fresh('#roadmapAcc .ra-strip', function (strip) {
+      Array.prototype.forEach.call(strip.children, function (el, i) {
+        el.animate([{ opacity: 0, translate: '-16px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, delay: 200 + i * 180, easing: EASE, fill: 'backwards' });
+      });
+      var b = strip.firstElementChild && strip.firstElementChild.querySelector('b'); if (!b) return;
+      var f = document.createElement('span'); f.className = 'fxm-flag'; f.setAttribute('aria-hidden', 'true'); f.textContent = '🚩';
+      b.insertBefore(f, b.firstChild);
+      f.animate([{ translate: '0 -18px', opacity: 0 }, { translate: '0 3px', opacity: 1, offset: .7 }, { translate: '0 0', opacity: 1 }], { duration: 600, delay: 700, easing: EASE, fill: 'backwards' });
+    });
+    /* 홈: 챌린지 카드에 빛이 한 번 스치고 요정이 인사 */
+    var page = document.querySelector('.page.active'), pid = page && page.id;
+    if (pid !== lastPage) {
+      lastPage = pid; shined = false;
+      var fairy = document.getElementById('fxBtn');
+      if (pid === 'homePage' && fairy) fairy.animate([{ translate: '0 0' }, { translate: '0 -12px' }, { translate: '0 0' }, { translate: '0 -5px' }, { translate: '0 0' }], { duration: 800, delay: 500 });
+    }
+    var row = pid === 'homePage' && !shined && page.querySelector('[data-disc="CHAL"]');
+    if (row && row.getClientRects().length) {
+      shined = true; row.classList.add('fxm-shine');
+      var ray = document.createElement('span'); ray.className = 'fxm-ray'; ray.setAttribute('aria-hidden', 'true'); row.appendChild(ray);
+      ray.animate([{ transform: 'translateX(-110%)', opacity: 1 }, { transform: 'translateX(260%)', opacity: 1 }], { duration: 900, delay: 600, easing: 'ease-in-out' }).onfinish = function () { ray.remove(); };
+    }
+  }
+  var queued = false;
+  function queue() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; check(); }); }
+  new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open'] });
+  /* 진단 결과를 새로 낸 경우에만 색종이 */
+  var run = window.runDiagnosis;
+  if (run) window.runDiagnosis = function () {
+    var before = window.STATE && STATE.diagnosis, r = run.apply(this, arguments);
+    try { if (STATE.diagnosis && STATE.diagnosis !== before) confetti(); } catch (e) { }
+    return r;
+  };
   queue();
 })();
 </script>
