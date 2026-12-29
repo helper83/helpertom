@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.244 (2026-12-29): 전 화면 공통 움직임 효과(누름·등장·전환·상단 메뉴 표시·팝업·저장 반응). sw.js v135 -->
 <!-- v12.243 (2026-12-29): 핏 추천 점수 정정 — 관광·호텔·레저(F36)를 일반 소비자·현장 중심으로. sw.js v134 -->
 <!-- v12.242 (2026-12-29): 오늘의 챌린지 개편 — 산업·공공·직무 3코스(퀴즈+짝짓기), 나의 핏 밸런스게임(산업·기관 유형·직무 추천). sw.js v133 -->
 <!-- v12.241 (2026-12-28): 화면 읽어주기 추가 — 헤더 [🔊 읽어주기], 일시정지·속도·정지, 기기 내장 음성 사용. sw.js v132 -->
@@ -8289,6 +8290,85 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   document.querySelectorAll('.page').forEach(function (p) { seen.observe(p, { attributes: true, attributeFilter: ['class'], attributeOldValue: true }); });
   window.addEventListener('pagehide', stop);
   window.addEventListener('beforeprint', stop);
+})();
+</script>
+<!-- v12.244 전 화면 공통 움직임 -->
+<style>
+@media screen and (prefers-reduced-motion:no-preference){
+  :where(button,.btn,.hrow){transition:scale .12s ease}
+  button:not(:disabled):active,.btn:active{scale:.96}
+  .hrow:not(.static):active{scale:.98}
+  .page.active{animation:fxmFade .24s ease backwards}
+  .disc-modal:not(.hidden){animation:fxmFade .2s ease backwards}
+  header .route .fxm-ind{transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s}
+  .loading{background:linear-gradient(100deg,transparent 30%,rgba(127,127,127,.16) 50%,transparent 70%);background-size:220% 100%;animation:fxmShine 1.2s linear infinite;border-radius:10px}
+}
+.fxm-ind{display:none}
+@media screen{header .route{position:relative}header .route .fxm-ind{display:block;position:absolute;top:0;left:0;height:3px;width:0;border-radius:3px;background:var(--ink,#334155);pointer-events:none}header .route .stop.active{border-bottom-color:transparent}}
+@keyframes fxmFade{from{opacity:0}to{opacity:1}}
+@keyframes fxmShine{from{background-position:120% 0}to{background-position:-120% 0}}
+</style>
+<script>
+(function () {
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function calm() { return (mq && mq.matches) || !Element.prototype.animate; }
+  var EASE = 'cubic-bezier(.2,.8,.2,1)';
+  var nav = document.querySelector('header .route'), ind = null;
+  if (nav) { ind = document.createElement('span'); ind.className = 'fxm-ind'; ind.setAttribute('aria-hidden', 'true'); nav.appendChild(ind); }
+  var indKey = '';
+  function moveInd() {
+    if (!ind) return;
+    var a = nav.querySelector('.stop.active'), w = 0, x = 0, y = 0;
+    if (a && a.offsetWidth) {
+      var r = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      w = r.width * .6; x = r.left - n.left + nav.scrollLeft + r.width * .2; y = r.bottom - n.top - 3;
+    }
+    var key = w + ',' + x + ',' + y;
+    if (key === indKey) return;
+    indKey = key; if (a) ind.style.background = getComputedStyle(a).getPropertyValue('--tc') || ''; ind.style.width = w + 'px'; ind.style.top = y + 'px'; ind.style.transform = 'translateX(' + x + 'px)';
+  }
+  var CARDS = '.card,.plan-sec,.candidate-card,.week-card,.news-box,.industry-intro-card,.goal-box,.push-box,.hsec,.hlist,.kindbar';
+  function enter(page) {
+    if (calm() || !page) return;
+    var picked = [];
+    Array.prototype.some.call(page.querySelectorAll(CARDS), function (el) {
+      if (picked.some(function (p) { return p.contains(el); })) return false;
+      var r = el.getBoundingClientRect();
+      if (r.height && r.top < window.innerHeight && r.bottom > 0) picked.push(el);
+      return picked.length >= 10;
+    });
+    picked.forEach(function (el, i) {
+      el.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 320, delay: i * 45, easing: EASE, fill: 'backwards' });
+    });
+  }
+  var last = null, shown = [];
+  function check() {
+    var page = document.querySelector('.page.active');
+    if (page !== last) { last = page; enter(page); }
+    moveInd();
+    Array.prototype.forEach.call(document.querySelectorAll('.disc-modal'), function (m) {
+      var open = m.getClientRects().length > 0, i = shown.indexOf(m);
+      if (open && i < 0) {
+        shown.push(m);
+        var c = m.querySelector('.disc-card');
+        if (c && !calm()) c.animate([{ translate: '0 40px' }, { translate: '0 0' }], { duration: 300, easing: EASE });
+      } else if (!open && i >= 0) shown.splice(i, 1);
+    });
+  }
+  var queued = false;
+  function queue() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; check(); }); }
+  new MutationObserver(queue).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  window.addEventListener('resize', queue);
+  /* 저장(★)·선택 버튼이 켜질 때 톡 튀는 반응 */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || calm()) return;
+    setTimeout(function () {
+      if (b.isConnected && (b.getAttribute('aria-pressed') === 'true' || /^\s*★/.test(b.textContent)))
+        b.animate([{ scale: '1' }, { scale: '1.14' }, { scale: '1' }], { duration: 280, easing: EASE });
+    }, 0);
+  }, true);
+  queue();
 })();
 </script>
 </body>
