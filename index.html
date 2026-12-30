@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.247 (2026-12-31): 직무 하루 체험, 요정 성장, 진로 확신도 온도계, 결정 노트, 과제 유형별 5단계. sw.js v138 -->
 <!-- v12.246 (2026-12-31): 오늘의 실행 동기부여 — 체크 즉시 반응, 퍼즐 조각(첫 실행 +1·주차 완주 +2), 단계 단위 진행, 연속일수 완화, 내가 만든 것 서랍, 실행 카드 공유. sw.js v137 -->
 <!-- v12.245 (2026-12-29): 성취 연출(정답 체크·오답 흔들림·짝 연결선·결과 뒤집기·진단 후보 순차 공개·막대 차오름·색종이·로드맵 깃발·홈 챌린지 빛). sw.js v136 -->
 <!-- v12.244 (2026-12-29): 전 화면 공통 움직임 효과(누름·등장·전환·상단 메뉴 표시·팝업·저장 반응). sw.js v135 -->
@@ -1147,6 +1148,35 @@ body.disc-open{overflow:hidden}
 .ds-share{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--surface);border-top:1.5px solid #A9B7C9;font-size:13px}
 .ds-share label{display:flex;align-items:center;gap:6px;min-height:44px}
 .ds-share .btn{min-height:44px}
+.gw{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.gw-fairy,.gw-box{border:1.5px solid #A9B7C9;border-radius:12px;background:var(--surface)}
+.gw-fairy{display:flex;gap:12px;align-items:center;padding:10px 14px}
+.gw-grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.gw-bar{display:block;height:8px;border-radius:8px;background:var(--sunk);overflow:hidden;flex:1}
+.gw-bar i{display:block;height:100%;background:var(--ok)}
+.gw-box summary{min-height:48px;padding:0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;cursor:pointer}
+.gw-box summary small{font-weight:400;color:var(--ink2)}
+.gw-body{padding:0 14px 12px;font-size:14px;line-height:1.6;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.gw-body p,.gw-body blockquote{margin:0}
+.gw-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.gw-row select{min-height:44px;max-width:100%}
+.gw-col{display:flex;flex-direction:column;gap:4px;width:100%}
+.gw-col textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1.5px solid var(--line2);border-radius:8px}
+.gw-choices{display:flex;flex-wrap:wrap;gap:8px}
+.gw .btn{min-height:44px}
+.gw-scene{background:var(--sunk);border-radius:10px;padding:10px 12px;align-self:stretch}
+.gw-meta,.gw-fine{font-size:12px;color:var(--ink2)}
+.gw-q{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.gw-q legend{margin-bottom:4px}
+.gw-q button{width:44px;height:44px;border:1.5px solid var(--line2);border-radius:10px;background:var(--surface);cursor:pointer}
+.gw-q button[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.gw-list{list-style:none;margin:0;padding:0;align-self:stretch;font-size:12px}
+.gw-list li{display:flex;align-items:center;gap:8px}
+.gw-quote{border-left:4px solid var(--ok);padding:4px 10px;align-self:stretch;overflow-wrap:anywhere}
+.gw-quote small{display:block;color:var(--ink2)}
+.fx-btn{position:relative}
+.fx-stage{position:absolute;right:-4px;bottom:-4px;font-size:18px;line-height:1}
+.fx-btn[data-stage="3"],.fx-btn[data-stage="4"]{box-shadow:0 0 0 3px #FFD54A,0 3px 12px rgba(24,33,47,.22)}
 .ds-road{margin:0 0 12px;border:1.5px solid #A9B7C9;border-radius:12px;overflow:hidden}
 .ds-road .ds-title{padding:10px 14px;font-weight:700;font-size:15px;background:var(--sunk)}
 .ds-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:10px}
@@ -1379,6 +1409,7 @@ button.ch-step{cursor:pointer}.ch-step.done{border-color:var(--line,#E1E5EC);bac
     <div class="hp" id="hp-DS" data-hp="DS" hidden>
     <div class="hsec no-print" id="dsHead" aria-live="polite"></div>
     <div class="hlist no-print" id="dsList"></div>
+    <div class="gw no-print" id="gwHome"></div>
     </div>
     <div class="hp" id="hp-DISC" data-hp="DISC">
     <div class="hsec no-print" id="discHead" aria-live="polite"></div>
@@ -1609,6 +1640,7 @@ button.ch-step{cursor:pointer}.ch-step.done{border-color:var(--line,#E1E5EC);bac
           <p class="muted">관심목록과 진단 추천 결과를 비교해 목표 조합 1개와 준비 조건을 정합니다. 정한 뒤 ‘내 로드맵’에서 맞춤 계획을 확인하세요.</p>
         </div>
       </div>
+      <div class="gw no-print" id="gwPrep"></div>
       <div class="prep-step no-print">
         <div class="step-title"><span class="num">1</span>내가 찜한 관심목록</div>
         <div id="interestSummary"></div>
@@ -5070,7 +5102,7 @@ function printPlan() {
 function resetAllAppData() {
   if (!window.confirm('이 기기의 관심목록, 진단 응답·결과·검증기록, 진로 결정·로드맵·스케줄러 체크, 오늘의 발견 기록(퍼즐·퀴즈·게임), 꾸미기 설정(요정·색상·글꼴), 새 기사 알림 구독을 모두 지울까요? 되돌릴 수 없습니다.\n※ 동의 후 이미 전송된 익명 기록은 이 버튼으로 삭제되지 않습니다.')) return;
   [KEYS.interests, KEYS.answers, KEYS.result, KEYS.plan, KEYS.guide, KEYS.major, 'visionhr_diagnosis_result_v1','visionhr_diagnosis_result_v2','visionhr_diag_answers_v1', KEYS.schedule,
-    PLAN_CHECK_KEY, SCHED_OPEN_KEY, 'visionhr_sched_days_v1', 'visionhr_ds_reward_v1', VALIDATION_KEY, CLOUD_CONFIG.queueKey,
+    PLAN_CHECK_KEY, SCHED_OPEN_KEY, 'visionhr_sched_days_v1', 'visionhr_ds_reward_v1', 'visionhr_gw_v1', VALIDATION_KEY, CLOUD_CONFIG.queueKey,
     'visionhr_disc_v1', 'visionhr_disc_log_v1', 'visionhr_disc_book_v1', 'visionhr_disc_quiz_v1', 'visionhr_disc_puzzle_v1', 'visionhr_disc_game_v1', 'visionhr_disc_chal_v1', 'visionhr_disc_fit_v1', 'visionhr_home_seen_v1', 'visionhr_look_v1', 'visionhr_fairy_v1'].forEach(function (k) { LS.del(k); });
   /* FIX-001(v12.146): 수업 나눔 닉네임·목표 이유·제출 시각, 민간/공공 선택도 함께 삭제 (이 앱 키만) */
   ['visionhr_share_nick_v1', 'visionhr_share_goal_at_v1', 'visionhr_indkind_v1'].forEach(function (k) { LS.del(k); });
@@ -5838,8 +5870,31 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     return { job: jp.job, tasks: schedulerTasks(jp.job, jp.preparation || {}, months, p.status), total: scheduleWeeks(months), ctx: scheduleContext(v, jp.job), start: p.startDate || iso() };
   }
   /* 한 주차 과제를 가벼운 5단계로 */
+  var LAB = ['시작하기', '자료 모으기', '핵심 정리', '결과물 만들기', '마무리 점검'], MIN = [10, 20, 20, 30, 15];
+  var MISSION = {
+    explore: ['이 과제로 알고 싶은 질문 2개 적기', '채용공고·기관 자료 3건 찾아 저장하기', '공통점과 차이점에 표시하기', '{out} 초안 만들기', '나와 맞는 점·걸리는 점 1개씩 적기'],
+    learn: ['모르는 용어 3개 골라 적기', '설명 자료나 강의 1개 보기', '예제 1개를 직접 따라 해 보기', '{out} 초안 만들기', '배운 것을 친구에게 말하듯 3문장으로 쓰기'],
+    project: ['이번에 풀 문제를 한 문장으로 쓰기', '근거가 될 자료·데이터 3개 모으기', '문제→분석→실행 순서를 5줄로 잡기', '{out} 초안 만들기', '성과를 숫자로 말할 수 있는지 확인하고 보완하기'],
+    record: ['떠오르는 경험 3개를 제목만 적기', '그중 1개의 증빙·기록 찾아 모으기', '상황-내 역할-행동-결과로 나눠 쓰기', '{out} 초안 만들기', '숫자나 구체적 사실 1개 더 넣기'],
+    apply: ['공고에서 핵심 키워드 5개 뽑기', '키워드마다 내 경험 1개 연결하기', '가장 중요한 문단부터 써 보기', '{out} 초안 만들기', '소리 내어 읽고 어색한 문장 고치기'],
+    interview: ['예상 질문 3개 고르기', '답변 핵심 메시지와 근거 메모하기', '1분 답변을 녹음해 보기', '{out} 정리하기', '녹음을 다시 듣고 한 가지 고치기'],
+    execute: ['비교할 지원처와 마감일 적기', '자격·우대 요건을 내 상태와 대조하기', '먼저 할 곳 1곳과 이유 정하기', '{out} 초안 만들기', '제출 전 확인 목록으로 점검하기']
+  };
+  function kind(t) {
+    var p = String(t.phase || ''), n = String(t.title || '');
+    if (/면접/.test(n) && /^(6|8|9|10)\./.test(p)) return 'interview';
+    if (/^1\. 방향설정|^5\. 기업/.test(p)) return /STAR/.test(n) ? 'record' : 'explore';
+    if (/^2\. 직무기초/.test(p)) return 'learn';
+    if (/^3\. 프로젝트|^(8|9|10)\. /.test(p)) return 'project';
+    if (/^4\. 경험/.test(p)) return 'record';
+    if (/^6\. 지원서/.test(p)) return 'apply';
+    if (/^7\. 지원실행/.test(p)) return 'execute';
+    return '';
+  }
   function steps(t) {
     t = t || {};
+    var m = MISSION[kind(t)];
+    if (m) return m.map(function (x, i) { return { s: LAB[i], t: x.replace('{out}', '“' + (t.output || '결과물') + '”'), m: MIN[i] }; });
     return [
       { s: '시작하기', t: '이번 주 과제 “' + (t.title || '') + '”를 읽고 할 일 3가지 메모하기', m: 10 },
       { s: '자료 모으기', t: '과제에 필요한 공고·자료·사례 3개 찾아 저장하기', m: 20 },
@@ -5882,7 +5937,8 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   /* ---- v12.246 동기부여: 즉시 반응·퍼즐 조각·단계 진행·결과물 서랍·실행 카드 ---- */
   var RKEY = 'visionhr_ds_reward_v1', FLASH = null, DRAWER_OPEN = false, SHOW_JOB = false;
   function rget() { var r = obj(LS.get(RKEY, {})); r.days = obj(r.days); r.weeks = obj(r.weeks); return r; }
-  window.dsPoints = function () { var r = rget(); return Object.keys(r.days).length + 2 * Object.keys(r.weeks).length; };
+  window.dsPoints = function () { var r = rget(); return Object.keys(r.days).length + 2 * Object.keys(r.weeks).length + Object.keys(obj(r.sim)).length; };
+  window.dsSimReward = function () { var r = rget(), t = iso(); r.sim = obj(r.sim); if (r.sim[t]) return false; r.sim[t] = 1; LS.set(RKEY, r); return true; };
   window.dsSteps = function (ctx, total) { var sd = dget(ctx), wd = wget(ctx), c = 0, w; for (w = 1; w <= total; w++) c += weekCount(sd, wd, w); return c; };
   function dates(sd) { var set = {}; Object.keys(sd).forEach(function (k) { if (/^\d{4}-/.test(sd[k])) set[sd[k]] = 1; }); return Object.keys(set).sort(); }
   function weekDays(S) { var from = isoAdd(S.pl.start, (S.curW - 1) * 7); return dates(S.sd).filter(function (d) { return d >= from && d <= S.today; }).length; }
@@ -5905,6 +5961,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     toast(msg);
     if ((goal || auto) && typeof window.fxConfetti === 'function') window.fxConfetti();
     if (got && typeof window.discRefresh === 'function') { try { window.discRefresh(); } catch (e) { } }
+    if (got && typeof window.gwGrow === 'function') window.gwGrow(got);
   }
   function pop(key) {
     if (!Element.prototype.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -6010,6 +6067,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
       head.innerHTML = '오늘의 실행' + (wdays ? '<span class="disc-streak">이번 주 ' + wdays + '일 실행</span>' : '');
       list.innerHTML = bodyHtml(S, 'home');
     }
+    if (typeof window.gwRender === 'function') window.gwRender();
     if (road) { var b = bodyHtml(S, 'road'); road.style.display = b ? '' : 'none'; road.innerHTML = b ? '<div class="ds-title">오늘의 실행</div>' + b : ''; }
   }
   function weekInner(n, x, ctx, start) {
@@ -6064,6 +6122,118 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
       var g = t.closest && t.closest('[data-ds-go]'); if (g) openPage(g.getAttribute('data-ds-go'));
     });
   };
+})();
+</script>
+<script>
+/* v12.247 직무 하루 체험·요정 성장·확신도 온도계·결정 노트 — 모두 기기 안에만 저장 */
+(function () {
+  'use strict';
+  var KEY = 'visionhr_gw_v1', GAP = 28;
+  var QS = ['내가 가고 싶은 직무를 한 문장으로 설명할 수 있다', '그 직무에 필요한 준비를 알고 있다', '이번 주에 무엇을 해야 할지 알고 있다'];
+  var STAGES = [{ at: 0, n: '첫 만남', e: '' }, { at: 3, n: '새싹', e: '🌱' }, { at: 10, n: '잎새', e: '🌿' }, { at: 25, n: '꽃', e: '🌷' }, { at: 50, n: '열매', e: '🍎' }];
+  var SIM = null, ANS = [], DRAFT = null, OPEN = {};
+  function get() { var o = LS.get(KEY, {}); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; if (!Array.isArray(o.temp)) o.temp = []; if (!Array.isArray(o.notes)) o.notes = []; return o; }
+  function days(d) { return Math.round((new Date(localISODate() + 'T00:00:00') - new Date(d + 'T00:00:00')) / 864e5); }
+  function pts() { return typeof window.dsPoints === 'function' ? window.dsPoints() : 0; }
+  function stageAt(p) { var i = 0; STAGES.forEach(function (x, k) { if (p >= x.at) i = k; }); return { i: i, n: STAGES[i].n, e: STAGES[i].e, p: p, next: STAGES[i + 1] || null }; }
+  window.gwStage = function () { return stageAt(pts()); };
+  window.gwGrow = function (got) {
+    var now = stageAt(pts()), before = stageAt(pts() - got);
+    if (typeof window.fxRepaint === 'function') window.fxRepaint();
+    if (now.i > before.i) setTimeout(function () { toast('요정이 ' + now.e + ' ' + now.n + ' 단계로 자랐어요!'); if (typeof window.fxConfetti === 'function') window.fxConfetti(); }, 1900);
+  };
+  function goal() { var p = LS.get(KEYS.plan, null); if (!p || !p.i || !p.j) return null; try { return { key: p.i + '|' + p.j, i: p.i, j: p.j, name: INDUSTRY_BY[p.i].name + ' × ' + JOB_BY[p.j].name }; } catch (e) { return null; } }
+  function box(id, title, body) { return '<details class="gw-box" data-gw-box="' + id + '"' + (OPEN[id] ? ' open' : '') + '><summary>' + title + '</summary><div class="gw-body">' + body + '</div></details>'; }
+
+  function fairyHtml() {
+    var g = window.gwStage(), f = typeof window.fxFairy === 'function' ? window.fxFairy(48) : null;
+    var pct = g.next ? Math.round((g.p - STAGES[g.i].at) / (g.next.at - STAGES[g.i].at) * 100) : 100;
+    return '<div class="gw-fairy">' + (f ? '<span aria-hidden="true">' + f.svg + '</span>' : '') + '<div class="gw-grow"><b>' + (f ? esc(f.name) : '요정') + ' · ' + g.e + ' ' + g.n + ' 단계</b><div class="gw-bar" role="img" aria-label="다음 단계까지 ' + pct + '%"><i style="width:' + pct + '%"></i></div><small>' + (g.next ? '다음 ‘' + g.next.n + '’까지 ' + (g.next.at - g.p) + '점 · 실행과 하루 체험으로 자라요. 쉬어도 줄지 않아요.' : '끝까지 자랐어요. 함께해 줘서 고마워요.') + '</small></div></div>';
+  }
+
+  function jobOptions(sel) { return DB.jobs.map(function (j) { return '<option value="' + esc(j.code) + '"' + (j.code === sel ? ' selected' : '') + '>' + esc(j.name) + '</option>'; }).join(''); }
+  function simHtml() {
+    var g = goal(), h = '';
+    if (!SIM) {
+      return box('sim', '직무 하루 체험 <small>3장면 · 2분</small>', '<p>신입이 실제로 맡는 일을 장면으로 만나 보세요.</p><label class="gw-row">직무 <select data-gw-job>' + jobOptions(g ? g.j : DB.jobs[0].code) + '</select></label><button type="button" class="btn primary" data-gw="start">출근하기</button>');
+    }
+    if (SIM.at < SIM.tasks.length) {
+      var times = ['오전 9시', '오후 1시', '오후 4시'];
+      h = '<p class="gw-meta">' + esc(SIM.name) + ' · 장면 ' + (SIM.at + 1) + '/' + SIM.tasks.length + '</p><p class="gw-scene"><b>' + times[SIM.at] + '</b> 선배가 일을 맡겼어요.<br>“' + esc(SIM.tasks[SIM.at]) + '”</p><p>이 일을 해 본다면?</p><div class="gw-choices"><button type="button" class="btn" data-gw="pick" data-v="2">해 보고 싶어요</button><button type="button" class="btn" data-gw="pick" data-v="1">해 볼 만해요</button><button type="button" class="btn" data-gw="pick" data-v="0">안 맞을 것 같아요</button></div>';
+    } else {
+      var yes = SIM.picks.filter(function (v) { return v === 2; }).length, no = SIM.picks.filter(function (v) { return v === 0; }).length;
+      var msg = yes >= 2 ? '끌리는 장면이 많았어요. 필요한 준비를 확인해 볼까요?' : no >= 2 ? '안 맞는 장면을 알게 된 것도 수확이에요. 다른 직무와 비교해 보세요.' : '아직은 반반이에요. 직무 상세를 보고 다시 판단해도 좋아요.';
+      h = '<p class="gw-meta">' + esc(SIM.name) + ' · 오늘의 퇴근</p><p class="gw-scene">해 보고 싶은 장면 <b>' + yes + '</b> / ' + SIM.tasks.length + '<br>' + msg + '</p>' + (SIM.got ? '<p>🧩 퍼즐 조각 +1</p>' : '') + '<div class="gw-choices"><button type="button" class="btn primary" data-gw="detail">직무 상세 보기</button><button type="button" class="btn" data-gw="again">다른 직무 체험</button></div>';
+    }
+    return box('sim', '직무 하루 체험 <small>진행 중</small>', h + '<p class="gw-fine">직무 자료의 신입 업무로 만든 가상 장면이에요. 적성 판정이 아니에요.</p>');
+  }
+
+  function tempHtml() {
+    var t = get().temp, last = t[t.length - 1], due = !last || days(last.d) >= GAP, h = '';
+    var sum = function (x) { return x.a.reduce(function (a, b) { return a + b; }, 0); };
+    if (last) {
+      var diff = sum(last) - sum(t[0]);
+      h += '<p class="gw-scene">현재 <b>' + sum(last) + '</b> / 15점' + (t.length > 1 ? ' · 처음보다 ' + (diff > 0 ? '+' + diff + '점' : diff < 0 ? diff + '점 (다시 고민 중인 것도 과정이에요)' : '같아요') : '') + '</p><ul class="gw-list">' + t.slice(-4).map(function (x) { return '<li><span>' + esc(x.d) + '</span><span class="gw-bar"><i style="width:' + Math.round(sum(x) / 15 * 100) + '%"></i></span><span>' + sum(x) + '</span></li>'; }).join('') + '</ul>';
+    }
+    if (due) {
+      h += QS.map(function (q, i) { return '<fieldset class="gw-q"><legend>' + q + '</legend>' + [1, 2, 3, 4, 5].map(function (v) { return '<button type="button" data-gw="ans" data-q="' + i + '" data-v="' + v + '" aria-pressed="' + (ANS[i] === v) + '">' + v + '</button>'; }).join('') + '</fieldset>'; }).join('') + '<p class="gw-fine">1 전혀 아니다 ~ 5 매우 그렇다</p><button type="button" class="btn primary" data-gw="temp">기록하기</button>';
+    } else h += '<p>다음 측정은 ' + (GAP - days(last.d)) + '일 뒤예요.</p>';
+    return box('temp', '진로 확신도 온도계 <small>' + (due ? '지금 측정할 수 있어요' : '4주마다') + '</small>', h + '<p class="gw-fine">스스로 변화를 보는 용도이며 검증된 검사가 아니에요. 이 기기에만 저장돼요.</p>');
+  }
+
+  function noteHtml() {
+    var g = goal(); if (!g) return box('note', '결정 노트', '<p>‘진로 결정’에서 목표를 정하면 이유를 남길 수 있어요.</p>');
+    var mine = get().notes.filter(function (n) { return n.key === g.key; }), last = mine[mine.length - 1], old = last && days(last.d) >= GAP, h = '<p class="gw-meta">' + esc(g.name) + '</p>';
+    if (last) h += '<blockquote class="gw-quote"><small>' + (old ? '그때의 내가 쓴 말 · ' : '') + esc(last.d) + '</small>' + esc(last.text) + '</blockquote>' + (old ? '<p>지금도 같은 마음인가요?</p>' : '');
+    h += '<label class="gw-col">' + (last ? '지금의 생각 더하기' : '이 목표를 고른 이유 한 줄') + '<textarea data-gw-note rows="2" maxlength="200">' + esc(DRAFT || '') + '</textarea></label><button type="button" class="btn" data-gw="note">남기기</button><p class="gw-fine">이 기기에만 저장돼요.</p>';
+    return box('note', '결정 노트 <small>' + (old ? '다시 읽어 볼 때예요' : last ? mine.length + '개' : '아직 없어요') + '</small>', h);
+  }
+
+  function render() {
+    if (typeof DB === 'undefined' || !DB.jobs || !DB.jobs.length) return;
+    var a = document.activeElement; if (a && a.matches && a.matches('[data-gw-note],[data-gw-job]')) return;
+    var home = document.getElementById('gwHome'), prep = document.getElementById('gwPrep');
+    if (home) home.innerHTML = fairyHtml() + simHtml() + tempHtml() + noteHtml();
+    if (prep) prep.innerHTML = noteHtml() + tempHtml() + simHtml();
+  }
+  window.gwRender = render;
+
+  function start(code) {
+    var p = jobPkg(code), j = p && p.job; if (!j) { toast('직무 자료를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    var pool = (j.entryTasks && j.entryTasks.length >= 3 ? j.entryTasks : (j.entryTasks || []).concat(j.majorTasks || [])).slice(), tasks = [];
+    while (pool.length && tasks.length < 3) tasks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    if (!tasks.length) { toast('이 직무는 아직 장면이 없어요'); return; }
+    SIM = { code: code, name: j.name, tasks: tasks, at: 0, picks: [], got: false };
+  }
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.matches && d.matches('[data-gw-box]')) OPEN[d.getAttribute('data-gw-box')] = d.open; }, true);
+  document.addEventListener('input', function (e) { if (e.target.matches && e.target.matches('[data-gw-note]')) DRAFT = e.target.value; });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-gw]'); if (!b) return;
+    var act = b.getAttribute('data-gw'), wrap = b.closest('.gw'), o, g;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (act === 'start') start(wrap.querySelector('[data-gw-job]').value);
+    else if (act === 'pick' && SIM) {
+      SIM.picks.push(+b.getAttribute('data-v')); SIM.at++;
+      if (SIM.at === SIM.tasks.length && typeof window.dsSimReward === 'function' && window.dsSimReward()) { SIM.got = true; window.gwGrow(1); if (typeof window.discRefresh === 'function') window.discRefresh(); }
+    }
+    else if (act === 'again') SIM = null;
+    else if (act === 'detail' && SIM) { openPage('jobPage'); showJob(SIM.code); return; }
+    else if (act === 'ans') ANS[+b.getAttribute('data-q')] = +b.getAttribute('data-v');
+    else if (act === 'temp') {
+      if (!ANS[0] || !ANS[1] || !ANS[2]) { toast('세 문항 모두 골라 주세요'); return; }
+      o = get(); o.temp.push({ d: localISODate(), a: ANS.slice(0, 3) }); o.temp = o.temp.slice(0, 1).concat(o.temp.slice(1).slice(-23)); LS.set(KEY, o); ANS = []; toast('지금의 온도를 기록했어요');
+    }
+    else if (act === 'note') {
+      g = goal(); var text = (DRAFT || '').trim(); if (!g || !text) { toast('한 줄만 적어 주세요'); return; }
+      o = get(); o.notes.push({ d: localISODate(), key: g.key, text: text.slice(0, 200) }); o.notes = o.notes.slice(-24); LS.set(KEY, o); DRAFT = null; toast('결정 노트에 남겼어요');
+    }
+    render();
+  });
+  var op = window.openPage;
+  if (typeof op === 'function') window.openPage = function () { var r = op.apply(this, arguments); try { render(); } catch (e) { } return r; };
+  Object.keys(op || {}).forEach(function (k) { window.openPage[k] = op[k]; });
+  var bar = document.getElementById('homeKind'); if (bar) bar.addEventListener('click', function () { setTimeout(render, 0); });
+  setTimeout(function () { render(); if (typeof window.fxRepaint === 'function') window.fxRepaint(); }, 800);
 })();
 </script>
 <script>
@@ -7945,7 +8115,9 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   function paintBtn() {
     if (!W) return; var f = fst(), c = CH_BY[f.ch];
     W.hidden = !f.on; W.classList.toggle('fx-left', f.side === 'L');
-    BTN.innerHTML = fairySvg(c, 52); BTN.setAttribute('aria-label', '도우미 요정 ' + c.n + ' 열기');
+    var g = typeof window.gwStage === 'function' ? window.gwStage() : null;
+    BTN.innerHTML = fairySvg(c, 52) + (g && g.i ? '<span class="fx-stage" aria-hidden="true">' + g.e + '</span>' : ''); BTN.setAttribute('data-stage', g ? g.i : 0);
+    BTN.setAttribute('aria-label', '도우미 요정 ' + c.n + (g && g.i ? ', ' + g.n + ' 단계' : '') + ' 열기');
   }
   function tipsFor() { return pick(TIPS, curPage) || TIPS['homePage:DISC']; }
   function bubbleHtml(mode) {
@@ -8095,6 +8267,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   window.fxCtx = function () { try { onPage(); } catch (e) { } };
   window.fxFairy = function (size) { var f = fst(), c = CH_BY[f.ch]; return { svg: fairySvg(c, size), name: c.n }; };
   window.openLook = openLook;
+  window.fxRepaint = paintBtn;
   window.fxInit = function () {
     MODAL = document.getElementById('lookModal'); if (!MODAL) return;
     applyLook(); build(); bindLook(); bindHints();
