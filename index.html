@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.246 (2026-12-31): 오늘의 실행 동기부여 — 체크 즉시 반응, 퍼즐 조각(첫 실행 +1·주차 완주 +2), 단계 단위 진행, 연속일수 완화, 내가 만든 것 서랍, 실행 카드 공유. sw.js v137 -->
 <!-- v12.245 (2026-12-29): 성취 연출(정답 체크·오답 흔들림·짝 연결선·결과 뒤집기·진단 후보 순차 공개·막대 차오름·색종이·로드맵 깃발·홈 챌린지 빛). sw.js v136 -->
 <!-- v12.244 (2026-12-29): 전 화면 공통 움직임 효과(누름·등장·전환·상단 메뉴 표시·팝업·저장 반응). sw.js v135 -->
 <!-- v12.243 (2026-12-29): 핏 추천 점수 정정 — 관광·호텔·레저(F36)를 일반 소비자·현장 중심으로. sw.js v134 -->
@@ -1138,6 +1139,14 @@ body.disc-open{overflow:hidden}
 .ds-foot{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--surface);border-top:1.5px solid #A9B7C9}
 .ds-foot:empty{display:none}
 .ds-foot .btn{min-height:44px}
+.ds-prog{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--surface);border-top:1.5px solid #A9B7C9;font-size:13px}
+.ds-dots{color:var(--ok);font-size:18px;letter-spacing:3px}
+.ds-drawer{padding:0 14px;background:var(--surface);border-top:1.5px solid #A9B7C9;font-size:13px;line-height:1.6}
+.ds-drawer summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.ds-drawer ul{margin:0 0 6px;padding-left:18px}
+.ds-share{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--surface);border-top:1.5px solid #A9B7C9;font-size:13px}
+.ds-share label{display:flex;align-items:center;gap:6px;min-height:44px}
+.ds-share .btn{min-height:44px}
 .ds-road{margin:0 0 12px;border:1.5px solid #A9B7C9;border-radius:12px;overflow:hidden}
 .ds-road .ds-title{padding:10px 14px;font-weight:700;font-size:15px;background:var(--sunk)}
 .ds-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:10px}
@@ -4924,8 +4933,9 @@ function renderScheduleProgress(){
   const total=Number(document.getElementById('scheduleTotalWeeks')&&document.getElementById('scheduleTotalWeeks').value)||26;
   const done=Object.keys(data).filter(function(k){return Number(k)<=total&&data[k];}).length;
   const el=$('scheduleProgressText'),bar=$('scheduleProgressBar');
-  if(el)el.textContent=done+' / '+total+'주 완료';
-  if(bar)bar.style.width=Math.round(done/Math.max(total,1)*100)+'%';
+  const steps=ctx&&typeof window.dsSteps==='function'?window.dsSteps(ctx,total):done*5;
+  if(el)el.textContent=done+' / '+total+'주 완료 · '+steps+' / '+(total*5)+'단계';
+  if(bar)bar.style.width=(steps?Math.max(2,Math.round(steps/Math.max(total*5,1)*100)):0)+'%';
   renderQuarterProgress();
 }
 function resetSchedule(){
@@ -5060,7 +5070,7 @@ function printPlan() {
 function resetAllAppData() {
   if (!window.confirm('이 기기의 관심목록, 진단 응답·결과·검증기록, 진로 결정·로드맵·스케줄러 체크, 오늘의 발견 기록(퍼즐·퀴즈·게임), 꾸미기 설정(요정·색상·글꼴), 새 기사 알림 구독을 모두 지울까요? 되돌릴 수 없습니다.\n※ 동의 후 이미 전송된 익명 기록은 이 버튼으로 삭제되지 않습니다.')) return;
   [KEYS.interests, KEYS.answers, KEYS.result, KEYS.plan, KEYS.guide, KEYS.major, 'visionhr_diagnosis_result_v1','visionhr_diagnosis_result_v2','visionhr_diag_answers_v1', KEYS.schedule,
-    PLAN_CHECK_KEY, SCHED_OPEN_KEY, 'visionhr_sched_days_v1', VALIDATION_KEY, CLOUD_CONFIG.queueKey,
+    PLAN_CHECK_KEY, SCHED_OPEN_KEY, 'visionhr_sched_days_v1', 'visionhr_ds_reward_v1', VALIDATION_KEY, CLOUD_CONFIG.queueKey,
     'visionhr_disc_v1', 'visionhr_disc_log_v1', 'visionhr_disc_book_v1', 'visionhr_disc_quiz_v1', 'visionhr_disc_puzzle_v1', 'visionhr_disc_game_v1', 'visionhr_disc_chal_v1', 'visionhr_disc_fit_v1', 'visionhr_home_seen_v1', 'visionhr_look_v1', 'visionhr_fairy_v1'].forEach(function (k) { LS.del(k); });
   /* FIX-001(v12.146): 수업 나눔 닉네임·목표 이유·제출 시각, 민간/공공 선택도 함께 삭제 (이 앱 키만) */
   ['visionhr_share_nick_v1', 'visionhr_share_goal_at_v1', 'visionhr_indkind_v1'].forEach(function (k) { LS.del(k); });
@@ -5869,6 +5879,72 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   }
   function weekCount(sd, wd, n) { var c = 0; for (var k = 0; k < N; k++) if (isDone(sd, wd, n, k)) c++; return c; }
 
+  /* ---- v12.246 동기부여: 즉시 반응·퍼즐 조각·단계 진행·결과물 서랍·실행 카드 ---- */
+  var RKEY = 'visionhr_ds_reward_v1', FLASH = null, DRAWER_OPEN = false, SHOW_JOB = false;
+  function rget() { var r = obj(LS.get(RKEY, {})); r.days = obj(r.days); r.weeks = obj(r.weeks); return r; }
+  window.dsPoints = function () { var r = rget(); return Object.keys(r.days).length + 2 * Object.keys(r.weeks).length; };
+  window.dsSteps = function (ctx, total) { var sd = dget(ctx), wd = wget(ctx), c = 0, w; for (w = 1; w <= total; w++) c += weekCount(sd, wd, w); return c; };
+  function dates(sd) { var set = {}; Object.keys(sd).forEach(function (k) { if (/^\d{4}-/.test(sd[k])) set[sd[k]] = 1; }); return Object.keys(set).sort(); }
+  function weekDays(S) { var from = isoAdd(S.pl.start, (S.curW - 1) * 7); return dates(S.sd).filter(function (d) { return d >= from && d <= S.today; }).length; }
+  function dots(c) { return new Array(c + 1).join('●') + new Array(N - c + 1).join('○'); }
+  function made(pl, sd, wd) { var a = [], w; for (w = 1; w <= pl.total; w++) if (weekCount(sd, wd, w) === N) a.push({ n: w, t: (pl.tasks[w - 1] || {}).output || (pl.tasks[w - 1] || {}).title || '결과물' }); return a; }
+  function celebrate(ctx, n, auto) {
+    var pl = plan(), r = rget(), t = iso(), got = 0, msg, first = !r.days[t];
+    if (first) { r.days[t] = 1; got += 1; }
+    if (auto && !r.weeks[t]) { r.weeks[t] = 1; got += 2; }
+    var S = state(), goal = S.kind === 'run' && !S.next.length && r.goal !== t, left = N - weekCount(dget(ctx), wget(ctx), n);
+    if (goal) r.goal = t;
+    LS.set(RKEY, r);
+    if (auto) { var x = pl && pl.tasks[n - 1]; msg = '‘' + ((x && x.output) || n + '주차 과제') + '’ 완성! 서랍에 넣어 둘게요.'; }
+    else if (goal) msg = '오늘 몫 끝! 목표에 한 칸 가까워졌어요.';
+    else if (left === 1) msg = '딱 한 칸 남았어요. 이번 주 결과물이 눈앞이에요.';
+    else if (first) msg = '시작이 제일 어려운데, 해냈어요.';
+    else msg = '좋아요, 한 칸 더 채웠어요.';
+    if (got) msg += ' 🧩 +' + got;
+    FLASH = { d: t, m: msg };
+    toast(msg);
+    if ((goal || auto) && typeof window.fxConfetti === 'function') window.fxConfetti();
+    if (got && typeof window.discRefresh === 'function') { try { window.discRefresh(); } catch (e) { } }
+  }
+  function pop(key) {
+    if (!Element.prototype.animate || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    document.querySelectorAll('[data-ds-step="' + key + '"]').forEach(function (i) {
+      var el = i.closest('.ds-item'); if (el && el.getClientRects().length) el.animate([{ scale: '1', filter: 'brightness(1)' }, { scale: '1.03', filter: 'brightness(1.12)' }, { scale: '1', filter: 'brightness(1)' }], { duration: 450 });
+    });
+  }
+  function extras(S) {
+    var list = made(S.pl, S.sd, S.wd), h = '<details class="ds-drawer"' + (DRAWER_OPEN ? ' open' : '') + '><summary>내가 만든 것 ' + list.length + '개</summary>';
+    h += list.length ? '<ul>' + list.map(function (m) { return '<li><b>' + m.n + '주차</b> ' + esc(m.t) + '</li>'; }).join('') + '</ul><p>자기소개서·면접에서 꺼내 쓸 재료예요.</p>' : '<p>한 주의 5단계를 마치면 그 주 결과물이 여기에 쌓여요.</p>';
+    h += '</details><div class="ds-share"><label><input type="checkbox" data-ds-showjob' + (SHOW_JOB ? ' checked' : '') + '> 카드에 목표 직무 표시</label><button type="button" class="btn" data-ds-share>실행 카드 공유</button></div>';
+    return h;
+  }
+  /* 이름·연락처 없이 진행 수치만 담은 이미지. 서버로 보내지 않고 기기의 공유 창(또는 저장)만 사용 */
+  function shareCard() {
+    var S = state(); if (S.kind !== 'run') return;
+    var c = document.createElement('canvas'), x = c.getContext('2d'), W = 1080, H = 1080, wk = weekCount(S.sd, S.wd, S.curW), tot = window.dsSteps(S.pl.ctx, S.pl.total), F = '"IBM Plex Sans KR", sans-serif';
+    c.width = W; c.height = H;
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#eaf3ff'); g.addColorStop(1, '#fff5f8'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.textAlign = 'center'; x.fillStyle = '#1f2a44';
+    function line(t, y, size, weight) { x.font = (weight || 600) + ' ' + size + 'px ' + F; x.fillText(t, W / 2, y, W - 120); }
+    line('헬퍼탐 나의 실행 카드', 140, 56, 700);
+    line(S.today.replace(/-/g, '.'), 205, 34);
+    if (SHOW_JOB) line('목표 직무 · ' + S.pl.job.name, 300, 40);
+    line(S.curW + '주차', 420, 48, 700);
+    for (var i = 0; i < N; i++) { x.beginPath(); x.arc(W / 2 + (i - 2) * 130, 510, 44, 0, Math.PI * 2); x.fillStyle = i < wk ? '#2F9E5B' : '#d3dae8'; x.fill(); }
+    x.fillStyle = '#1f2a44';
+    line('이번 주 ' + weekDays(S) + '일 실행', 670, 60, 700);
+    line('지금까지 ' + tot + '단계 · 만든 결과물 ' + made(S.pl, S.sd, S.wd).length + '개', 760, 40);
+    line('오늘도 한 칸씩 가는 중', 900, 44, 700);
+    line('helper83.github.io/helpertom', 1000, 30);
+    c.toBlob(function (b) {
+      if (!b) { toast('이미지를 만들지 못했어요'); return; }
+      var name = '헬퍼탐_실행카드_' + S.today.replace(/-/g, '') + '.png';
+      function save() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast('실행 카드를 저장했어요'); }
+      try { var f = new File([b], name, { type: 'image/png' }); if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: '헬퍼탐 실행 카드' }).catch(function (e) { if (!e || e.name !== 'AbortError') save(); }); return; } } catch (e) { }
+      save();
+    }, 'image/png');
+  }
+
   /* ---- 저장 동작 ---- */
   function setStep(ctx, n, k, on, date) {
     var sd = dget(ctx), wd = wget(ctx), key = n + '-' + k, done = isDone(sd, wd, n, k), auto = false, j;
@@ -5887,8 +5963,12 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     var today = iso(); if (date > today || dayDiff(today, date) > 3) return;
     var sd = dget(ctx), wd = wget(ctx);
     var keys = Object.keys(sd).filter(function (k) { return sd[k] === date && k.indexOf(n + '-') === 0; }).sort();
-    if (keys.length) { setStep(ctx, n, +keys[keys.length - 1].split('-')[1], false); return; }
-    for (var k = 0; k < N; k++) if (!isDone(sd, wd, n, k)) { setStep(ctx, n, k, true, date); return; }
+    if (keys.length) { setStep(ctx, n, +keys[keys.length - 1].split('-')[1], false); FLASH = null; return; }
+    for (var k = 0; k < N; k++) if (!isDone(sd, wd, n, k)) {
+      var auto = setStep(ctx, n, k, true, date);
+      if (date === today) celebrate(ctx, n, auto); else if (auto) toast(n + '주차 5단계를 모두 마쳤어요! 🎉');
+      return;
+    }
     toast('이미 5단계를 모두 마친 주차예요');
   }
 
@@ -5910,20 +5990,24 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     if (S.kind === 'before') return '<div class="ds-meta">로드맵은 ' + esc(S.start) + '에 시작해요 (' + S.days + '일 후). 시작일을 바꾸려면 ‘목표 정하기’를 열어 주세요.</div>';
     if (S.kind === 'after') return '<div class="ds-meta">로드맵 기간이 끝났어요. ‘목표 정하기’에서 새 로드맵을 만들어 보세요.</div>';
     var pl = S.pl, sd = S.sd, wd = S.wd, sc = streak(sd), wt = pl.tasks[S.curW - 1] || {};
-    h += '<div class="ds-meta"><b>' + S.curW + '주차</b> · ' + esc(wt.title || '') + ' · 이번 주 ' + weekCount(sd, wd, S.curW) + '/' + N + (sc ? ' · 🔥 ' + sc + '일 연속' : '') + '</div>';
+    h += '<div class="ds-meta"><b>' + S.curW + '주차</b> · ' + esc(wt.title || '') + '</div>';
+    var wk = weekCount(sd, wd, S.curW), ds = dates(sd), last = ds[ds.length - 1];
+    h += '<div class="ds-prog"><span class="ds-dots" role="img" aria-label="이번 주 ' + N + '칸 중 ' + wk + '칸">' + dots(wk) + '</span><span>' + (wk < N ? '완주까지 ' + (N - wk) + '칸' : '이번 주 완주') + (sc >= 2 ? ' · 🔥 ' + sc + '일 연속' : '') + '</span></div>';
+    if (FLASH && FLASH.d === S.today) h += '<p class="ds-note ok" role="status">' + esc(FLASH.m) + '</p>';
+    else if (last && !S.doneToday.length && dayDiff(S.today, last) >= 2) h += '<p class="ds-note">다시 온 게 중요해요. 하나만 해 볼까요?</p>';
     S.doneToday.forEach(function (it) { h += item(pl, it, true); });
     S.next.forEach(function (it) { h += item(pl, it, false); });
     h += note(S);
     var goal = S.next.length === 0;
     if (goal) h += '<p class="ds-note ok">' + (S.doneToday.length ? '오늘 목표를 달성했어요 🎉 내일 또 만나요.' : '이번 주 5단계를 모두 마쳤어요 🎉') + '</p>';
     h += '<div class="ds-foot">' + (S.canMore ? '<button type="button" class="btn" data-ds-more>하나 더 미리 하기</button>' : '') + (mode === 'home' ? '<button type="button" class="btn" data-ds-go="roadmapPage">내 로드맵 열기</button>' : '') + '</div>';
-    return h;
+    return h + extras(S);
   }
   function render() {
     var S = state(), head = document.getElementById('dsHead'), list = document.getElementById('dsList'), road = document.getElementById('dsRoad');
     if (head && list) {
-      var sc = S.kind === 'run' ? streak(S.sd) : 0;
-      head.innerHTML = '오늘의 실행' + (sc ? '<span class="disc-streak">🔥 ' + sc + '일 연속</span>' : '');
+      var wdays = S.kind === 'run' ? weekDays(S) : 0;
+      head.innerHTML = '오늘의 실행' + (wdays ? '<span class="disc-streak">이번 주 ' + wdays + '일 실행</span>' : '');
       list.innerHTML = bodyHtml(S, 'home');
     }
     if (road) { var b = bodyHtml(S, 'road'); road.style.display = b ? '' : 'none'; road.innerHTML = b ? '<div class="ds-title">오늘의 실행</div>' + b : ''; }
@@ -5962,16 +6046,21 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     refresh();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
     document.addEventListener('change', function (e) {
-      var t = e.target; if (!t || !t.matches || !t.matches('[data-ds-step]')) return;
+      var t = e.target;
+      if (t && t.matches && t.matches('[data-ds-showjob]')) { SHOW_JOB = t.checked; document.querySelectorAll('[data-ds-showjob]').forEach(function (x) { x.checked = SHOW_JOB; }); return; }
+      if (!t || !t.matches || !t.matches('[data-ds-step]')) return;
       var m = t.getAttribute('data-ds-step').split('-'), wrap = t.closest('[data-ds-ctx]'), p = wrap ? null : plan(), ctx = wrap ? wrap.getAttribute('data-ds-ctx') : (p && p.ctx);
       if (!ctx) return;
-      var auto = setStep(ctx, +m[0], +m[1], t.checked, iso()); if (auto) toast(m[0] + '주차 5단계를 모두 마쳤어요! 🎉');
-      refresh();
+      var was = isDone(dget(ctx), wget(ctx), +m[0], +m[1]), auto = setStep(ctx, +m[0], +m[1], t.checked, iso());
+      if (t.checked && !was) celebrate(ctx, +m[0], auto); else FLASH = null;
+      refresh(); if (t.checked) pop(m[0] + '-' + m[1]);
     });
     document.addEventListener('click', function (e) {
       var t = e.target, c = t.closest && t.closest('[data-ds-chip]');
       if (c) { var m = c.getAttribute('data-ds-chip').split('|'), w = c.closest('[data-ds-ctx]'); if (w) { chipToggle(w.getAttribute('data-ds-ctx'), +m[0], m[1]); refresh(); } return; }
       if (t.closest && t.closest('[data-ds-more]')) { EXTRA++; refresh(); return; }
+      if (t.closest && t.closest('[data-ds-share]')) { shareCard(); return; }
+      var sm = t.closest && t.closest('.ds-drawer summary'); if (sm) { DRAWER_OPEN = !sm.parentNode.open; return; }
       var g = t.closest && t.closest('[data-ds-go]'); if (g) openPage(g.getAttribute('data-ds-go'));
     });
   };
@@ -6440,7 +6529,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   function pzNeed(w) { return 14 * w; }
   /* 조각 = 발견한 카드 수 + 퀴즈 정답 수. 완성되면 자동으로 보관하고 다음 퍼즐 선택을 기다린다 */
   function pzSync() {
-    var z = pzGet(), x = stats(), e = x.total + x.qok + x.gm, done = null, dirty = false;
+    var z = pzGet(), x = stats(), e = x.total + x.qok + x.gm + (window.dsPoints ? window.dsPoints() : 0), done = null, dirty = false;
     if (e < z.spent) { z.spent = e; dirty = true; }
     if (z.cur && e - z.spent >= pzNeed(z.cur.w)) {
       z.done.push({ t: z.cur.t, w: z.cur.w, d: TODAY ? TODAY.s : '' }); z.spent += pzNeed(z.cur.w); done = z.cur.t; z.fresh = done; z.cur = null; dirty = true;
@@ -6566,7 +6655,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     var pz = PUZ_BY[z.cur.t], need = pzNeed(z.cur.w), p = Math.min(r.p, need), pct = Math.round(p / need * 100);
     h += '<div class="pz-head"><b>' + pz.e + ' ' + esc(pz.n) + ' · ' + z.cur.w + '주 코스</b><button type="button" class="btn ghost sm" data-pz-change>퍼즐 바꾸기</button></div>' + pzSvg(pz, p, z.cur.w, false, true);
     h += '<div class="disc-bar"><div class="lab"><span>조각</span><b>' + p + ' / ' + need + '</b></div><div class="bar" role="img" aria-label="퍼즐 조각 ' + p + '개, 전체 ' + need + '개"><i style="width:' + pct + '%"></i></div></div>';
-    h += '<div class="pz-goalrow">' + bdSvg(pz, z.cur.w === 1 ? 1 : 2, 56) + '<span>완성하면 <b>' + (z.cur.w === 1 ? '실버' : '골드') + ' 인증 배지</b>를 받아요.<br><small class="muted">카드를 열 때, 퀴즈를 맞힐 때, 게임을 끝낼 때마다 조각이 붙어요.</small></span></div>';
+    h += '<div class="pz-goalrow">' + bdSvg(pz, z.cur.w === 1 ? 1 : 2, 56) + '<span>완성하면 <b>' + (z.cur.w === 1 ? '실버' : '골드') + ' 인증 배지</b>를 받아요.<br><small class="muted">카드를 열 때, 퀴즈를 맞힐 때, 게임을 끝낼 때, 오늘의 실행을 체크할 때 조각이 붙어요.</small></span></div>';
     return h;
   }
   function pzGallery() {
@@ -7508,6 +7597,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     if (!document.hidden && TODAY && TODAY.s !== kstToday().s) { TODAY = kstToday(); renderHome(); }
   });
   window.discOpen = open;
+  window.discRefresh = function () { if (!TODAY) return; pzAfter(); renderHome(); };
   window.discSummary = function () {   /* 진단 응답(동의 사용자)에 붙는 익명 요약 */
     var l = logGet(); if (!l.firstAt) return null;
     if (!TODAY) TODAY = kstToday();
@@ -7763,8 +7853,8 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
   ];
   var CH_BY = {}; CHARS.forEach(function (c) { CH_BY[c.k] = c; });
   var TIPS = {
-    'homePage:DISC': ['“오늘의 발견”이에요. 산업·공공·직무 카드와 챌린지를 하나씩 열 때마다 퍼즐 조각이 붙어요 🧩', '챌린지는 산업·공공·직무 코스와 나의 핏 밸런스게임이에요. 마칠 때 조각을 받아요. 기사 탭에서는 오늘의 기사를 볼 수 있어요.', '마음에 드는 카드는 열어서 ☆ 찜하면 “진로 결정”에 모여요.'],
-    'homePage:DS': ['“오늘의 실행”이에요. 진로 결정에서 목표를 정하면 오늘 할 일이 여기에 나와요.', '하루 1개씩 체크하면 돼요. 밀린 일은 자동으로 일정을 조정해 줘요.', '아직 목표가 없다면 아래 버튼으로 “진로 결정”에 가 보세요.'],
+    'homePage:DISC': ['“오늘의 발견”이에요. 산업·공공·직무 카드와 챌린지를 하나씩 열 때마다 퍼즐 조각이 붙어요 🧩 오늘의 실행을 체크해도 붙어요.', '챌린지는 산업·공공·직무 코스와 나의 핏 밸런스게임이에요. 마칠 때 조각을 받아요. 기사 탭에서는 오늘의 기사를 볼 수 있어요.', '마음에 드는 카드는 열어서 ☆ 찜하면 “진로 결정”에 모여요.'],
+    'homePage:DS': ['“오늘의 실행”이에요. 진로 결정에서 목표를 정하면 오늘 할 일이 여기에 나와요.', '하루 1개씩 체크하면 돼요. 그날 첫 체크는 퍼즐 조각 +1, 한 주를 마치면 +2예요. 밀린 일은 자동으로 조정해 줘요.', '아직 목표가 없다면 아래 버튼으로 “진로 결정”에 가 보세요.'],
     'homePage:GUIDE': ['“활용 방법”이에요. 순서는 정해져 있지 않으니 궁금한 곳부터 시작하세요.', '진단→학과→산업→직무→진로 결정 순으로 둘러보면 가장 자연스러워요.', '찜한 항목은 어디서 시작해도 “진로 결정”에 모여요.'],
     'homePage:LOOK': ['“내 취향”이에요. 요정·색상·글꼴을 내 취향대로 바꿀 수 있어요.', '꾸미기 행을 누르면 바로 바꿀 수 있고, 설정은 이 기기에만 저장돼요.'],
     diagnosisPage: ['64문항, 약 10분이에요. 정답은 없어요. “되고 싶은 나”가 아니라 “지금의 나”로 답해 주세요.', '다 풀면 잘 맞는 산업·직무 TOP5를 추천해 줘요. 참고용이니 마음에 드는 건 ☆ 찜!', '다시 하고 싶으면 “응답 지우고 다시 하기”를 누르면 돼요.'],
@@ -8412,6 +8502,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
       a.onfinish = function () { c.remove(); };
     })(i);
   }
+  window.fxConfetti = confetti;
   function check() {
     if (calm()) return;
     /* 퀴즈: 정답은 체크가 그려지고, 오답은 흔들림 */
