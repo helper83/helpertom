@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.251 (2026-12-31): 공공기관 통폐합 방안·SR 통합 안내, 2027 채용박람회. sw.js v142 -->
 <!-- v12.250 (2026-12-31): 최신성 점검 3차 — 산업 전망 60개 통독, 수출·방한객·R&D 예산·네이버·해외건설·스테이블코인·KBO 중계권. sw.js v141 -->
 <!-- v12.249 (2026-12-31): 최신성 점검 2차 — 보령·카카오엔터·카카오게임즈·핀다, 석화 재편·12차 전기본. sw.js v140 -->
 <!-- v12.248 (2026-12-31): 최신성 점검 1차 — 합병·분할 반영, 2027 공무원 보수·시험일정, 산림종묘기사, 상대 연도 표기 정리. sw.js v139 -->
@@ -1527,6 +1528,7 @@ button.ch-step{cursor:pointer}.ch-step.done{border-color:var(--line,#E1E5EC);bac
       <div class="learn">
         <strong class="t">기관 이름보다 ‘설립목적과 주요사업’을 먼저 보세요</strong>
         <p>중앙공공기관은 「공공기관의 운영에 관한 법률」에 따라 매년 지정되며, 2026년에는 342개(공기업 30·준정부기관 58·기타공공기관 254)가 지정되었습니다. 지방공공기관은 지방공기업(직영기업·공사·공단)과 지방자치단체 출자·출연기관으로 나누어 봅니다.</p>
+        <p><b>2026.12 기준 확인할 변화</b> 정부는 2026년 9월 3일 공공기관 109곳을 통폐합하는 <a href="https://v.daum.net/v/20260903143709885" target="_blank" rel="noopener">기능개혁 방안</a>을 발표했습니다(해당 기관 화면에 안내). 2027 공공기관 채용정보박람회는 2027년 1월 19~21일 서울 양재 aT센터에서 열립니다(<a href="https://publicjob.kr/" target="_blank" rel="noopener">공식 홈페이지</a>).</p>
         <ol class="flow"><li>설립목적</li><li>주요사업</li><li>정책·고객</li><li>관련 직무</li><li>채용공고·NCS</li></ol>
         <div class="src">확인처: <a href="https://www.alio.go.kr/" target="_blank" rel="noopener">ALIO</a> · <a href="https://job.alio.go.kr/" target="_blank" rel="noopener">JOB-ALIO</a> · <a href="https://www.cleaneye.go.kr/" target="_blank" rel="noopener">클린아이</a> · <a href="https://job.cleaneye.go.kr/" target="_blank" rel="noopener">클린아이 잡플러스</a></div>
       </div>
@@ -3183,6 +3185,34 @@ function showPublic(pCode) {
   ensurePublic(pCode).then(function () { if (STATE.publicCode === pCode) showPublicNow(pCode); },
     function () { if (STATE.publicCode === pCode) $('publicDetail').innerHTML = lazyFailHtml("showPublic('" + String(pCode).replace(/'/g, '') + "')"); });
 }
+/* v12.251: 2026-09-03 공공기관 기능개혁 추진방안 등 기관 변동 안내 */
+const PUBLIC_REFORM = (function () {
+  const M = {};
+  const add = function (codes, text) { codes.forEach(function (c) { M[c] = text; }); };
+  const tail = ' 법 개정 등 절차가 남아 시점은 달라질 수 있으니 채용공고 전에 최신 상황을 확인하세요.';
+  add(['C178','C179','C191','C232','C287'], '정부는 발전 5사(남동·중부·서부·남부·동서)를 한 법인(가칭 한국발전)으로 통합하는 방안을 발표했습니다.' + tail);
+  add(['C150','C233'], '정부는 한국석유공사와 한국가스공사를 통합(가칭 에너지자원공사)하는 방안을 발표했습니다.' + tail);
+  add(['C082','C102','C109','C112'], '정부는 부산·인천·울산·여수광양 4개 항만공사를 가칭 한국항만공사로 일원화하는 방안을 발표했습니다.' + tail);
+  add(['C303'], '정부는 LH를 개발(가칭 주택도시개발공사)과 주거복지·자산(가칭 주택도시자산공사) 기관으로 나누는 방안을 발표했습니다.' + tail);
+  add(['C072'], '정부는 모든 광업소 폐광에 따라 대한석탄공사의 청산을 추진한다고 발표했습니다.' + tail);
+  add(['C095','C205'], '정부는 한국방송광고진흥공사와 시청자미디어재단을 가칭 한국방송미디어통신진흥원으로 통합하는 방안을 발표했습니다.' + tail);
+  add(['C068','C108'], '정부는 대구경북·오송 첨단의료산업진흥재단을 하나로 통합하는 방안을 발표했습니다.' + tail);
+  add(['C096'], '정부는 식품안전정보원과 식생활안전관리원을 통합(가칭 식품안전정책개발원)하는 방안을 발표했습니다.' + tail);
+  add(['C054'], '정부는 국악방송과 전통공연예술진흥재단을 통합(가칭 국악문화산업진흥원)하는 방안을 발표했습니다.' + tail);
+  add(['C114'], '정부는 건설기술교육원과 건설산업정보원을 통합하는 방안을 발표했습니다.' + tail);
+  add(['C026','C334'], '정부는 공간정보산업진흥원과 공간정보품질관리원을 통합하는 방안을 발표했습니다.' + tail);
+  add(['C130'], 'SR의 영업·조직·인력은 2026년 9월 1일 한국철도공사(코레일)로 이전됐습니다. 채용은 코레일 공고를 확인하세요.');
+  add(['C294'], '2026년 9월 1일 SR(수서발 고속철도)의 영업·조직·인력이 코레일로 통합됐습니다.');
+  return M;
+})();
+function publicReformHtml(o) {
+  const text = PUBLIC_REFORM[o.pCode];
+  if (!text) return '';
+  const src = (o.pCode === 'C130' || o.pCode === 'C294')
+    ? 'https://www.ajunews.com/view/20260803150353251'
+    : 'https://v.daum.net/v/20260903143709885';
+  return '<p class="warn"><b>기관 변동 안내(2026.12 기준)</b> ' + esc(text) + ' <a href="' + src + '" target="_blank" rel="noopener noreferrer">관련 보도</a></p>';
+}
 function showPublicNow(pCode) {
   STATE.publicCode = pCode;
   updatePublicCrumb();
@@ -3205,6 +3235,7 @@ function showPublicNow(pCode) {
     '<div class="btn-row no-print" style="margin-top:0">' + starButton('PUBLIC', o.pCode, o.name) + '<button type="button" class="btn sm" onclick="startPlan({p:\'' + esc(o.pCode) + '\'})">이 기관으로 진로 결정 →</button></div></div>';
   /* v8.2: 원문을 잘라 붙이던 소개문 대신 기관 성격만 한 줄로 안내(설립목적·주요사업은 아래 섹션에서 원문 제공) */
   h += '<p class="lead">' + esc(josa(o.name, '은') + ' ‘' + sectorLabelAny(o) + '’ 사업분야의 ' + (isCentral ? '중앙' : '지방') + ' 공공기관입니다.' + (o.type ? ' 기관 유형은 ' + o.type + '입니다.' : '') + ' 아래 설립목적과 주요사업에서 하는 일을 먼저 확인하세요.') + '</p>%%GLOSS%%';
+  h += publicReformHtml(o);
   h += '<div class="tbl-wrap"><table class="kv">' +
     '<tr><th>' + (isCentral ? '담당 부처(주무부처)' : '설립 지자체') + '</th><td>' + esc(owner) + '</td></tr>' +
     '<tr><th>소재지</th><td>' + esc(o.address || o.region || '자료 없음') + '</td></tr>' +
