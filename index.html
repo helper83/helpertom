@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.252 (2026-12-31): 직무 화면에 2027년 자격시험 변경 안내. sw.js v143 -->
 <!-- v12.251 (2026-12-31): 공공기관 통폐합 방안·SR 통합 안내, 2027 채용박람회. sw.js v142 -->
 <!-- v12.250 (2026-12-31): 최신성 점검 3차 — 산업 전망 60개 통독, 수출·방한객·R&D 예산·네이버·해외건설·스테이블코인·KBO 중계권. sw.js v141 -->
 <!-- v12.249 (2026-12-31): 최신성 점검 2차 — 보령·카카오엔터·카카오게임즈·핀다, 석화 재편·12차 전기본. sw.js v140 -->
@@ -3577,6 +3578,7 @@ function showJob(code) {
     (job.fitStudent ? '<div><b>이런 학생에게 잘 맞아요</b><p>' + esc(job.fitStudent) + '</p></div>' : '<div><b>성과는 이렇게 평가돼요 (KPI·핵심성과지표)</b>' + listHtml(first(job.kpi, 5), '공고·직무기술서로 확인') + '</div>') +
     '<div><b>' + (job.caution ? '고르기 전에 확인할 점' : '산업별로 달라지는 점') + '</b><p>' + esc(fixJosa(job.caution || job.industryDifference || '채용공고로 근무조건을 확인하세요.')) + '</p></div>' +
     '<div><b>자격·면허</b>' + certTierHtml(job, prep) + '</div></div>';
+  h += certChangeHtml(job);
   h += certLawHtml(job);
   h += natCertHtml(job);
   h += privCertHtml(job);
@@ -3646,6 +3648,26 @@ function certTierHtml(job, prep) {
   if (by['우대'].length) s += '<div style="margin-top:3px"><span class="tag" style="background:#d9eefa;color:#14598f">우대</span> ' + esc(by['우대'].join(' · ')) + '</div>';
   if (by['보조'].length) s += '<div style="margin-top:3px"><span class="tag" style="background:#f3f4f6;color:#374151">보조</span> ' + esc(by['보조'].join(' · ')) + '</div>';
   return s + '</div>';
+}
+/* v12.252: 2027년 적용 자격시험 변경 안내 */
+const CERT_CHANGES = [
+  ['정보처리기사', '2027년부터 필기가 5과목에서 4과목(80문항·2시간)으로 바뀝니다. 새 출제기준 교재인지 확인하세요.', 'https://www.itwiki.kr/w/%EC%A0%95%EB%B3%B4%EC%B2%98%EB%A6%AC%EA%B8%B0%EC%82%AC/2027%EB%85%84_%EC%B6%9C%EC%A0%9C%EA%B8%B0%EC%A4%80'],
+  ['산업안전기사', '2027년부터 필기 시험과목이 개편됩니다.', 'http://www.eduinside.kr/news/articleView.html?idxno=16400'],
+  ['건축기사', '2027년부터 필기 시험과목이 개편됩니다.', 'http://www.eduinside.kr/news/articleView.html?idxno=16400'],
+  ['건축산업기사', '2027년부터 필기 시험과목이 개편됩니다.', 'https://blog.jobroadclass.co.kr/2027-2028-%EA%B5%AD%EA%B0%80%EA%B8%B0%EC%88%A0%EC%9E%90%EA%B2%A9-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD'],
+  ['에너지관리기사', '2027년부터 필기 시험과목이 개편됩니다.', 'https://blog.jobroadclass.co.kr/2027-2028-%EA%B5%AD%EA%B0%80%EA%B8%B0%EC%88%A0%EC%9E%90%EA%B2%A9-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD'],
+  ['종자기사', '2027년부터 필기·실기 시험과목이 개편됩니다.', 'https://blog.jobroadclass.co.kr/2027-2028-%EA%B5%AD%EA%B0%80%EA%B8%B0%EC%88%A0%EC%9E%90%EA%B2%A9-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD'],
+  ['산림종묘기사', '2027년부터 필기·실기 시험과목이 개편됩니다.', 'https://blog.jobroadclass.co.kr/2027-2028-%EA%B5%AD%EA%B0%80%EA%B8%B0%EC%88%A0%EC%9E%90%EA%B2%A9-%EB%B3%80%EA%B2%BD%EC%82%AC%ED%95%AD'],
+  ['컴퓨터활용능력', '2027~2029년 적용 출제기준이 바뀝니다. 기출 암기보다 새 출제기준의 개념 학습을 확인하세요.', 'https://www.newsis.com/view/NISX20261221_0003917727'],
+  ['제품디자인산업기사', '2027년에는 필기·실기를 시행하지 않는다는 안내가 있습니다. 큐넷 시행계획을 먼저 확인하세요.', 'https://community.linkareer.com/employment_data/6775289']
+];
+function certChangeHtml(job) {
+  const names = (job.certRows || []).map(function (r) { return String(r.name || ''); });
+  const hits = CERT_CHANGES.filter(function (c) { return names.some(function (n) { return n.indexOf(c[0]) === 0; }); });
+  if (!hits.length) return '';
+  return '<div class="warn"><b>2027년 자격시험 변경</b><ul class="list">' + hits.map(function (c) {
+    return '<li><b>' + esc(c[0]) + '</b> ' + esc(c[1]) + ' <a href="' + esc(c[2]) + '" target="_blank" rel="noopener noreferrer">근거</a></li>';
+  }).join('') + '</ul></div>';
 }
 function certLawHtml(job) {
   const rows = (job.certRows || []).filter(function (r) { return r.law || r.tier === '필수' || r.tier === '없음'; });
