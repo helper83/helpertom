@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.258 (2026-12-31): 진로 결정 목표 목록 안내·직무별 로드맵 문구, 홈 저장 안내 수정. sw.js v149 -->
 <!-- v12.257 (2026-12-31): 기준값이 같던 직무 5쌍 구별(추정값), 진단버전 갱신. sw.js v148 -->
 <!-- v12.256 (2026-12-31): 같은 응답으로 결과를 다시 보면 새 진단 기록을 만들지 않음. sw.js v147 -->
 <!-- v12.255 (2026-12-31): 워크넷 안내를 고용24로 갱신. sw.js v146 -->
@@ -1443,7 +1444,7 @@ button.ch-step{cursor:pointer}.ch-step.done{border-color:var(--line,#E1E5EC);bac
       <div class="hrow static" style="--tc:var(--t3)"><span class="hic"><b style="font-size:18px">직</b></span><span class="hx"><b>직무 탐색</b><span><span class="js-job-groups">21</span>개 직무대영역 중 관심 분야를 고르면 세부 직무와 필요 역량을 확인할 수 있습니다.</span><span>관심 직무를 1~3개 찜하면 진로 결정 시 비교 대상으로 쓰입니다.</span></span></div>
       <div class="hrow static" style="--tc:var(--t5)"><span class="hic"><b style="font-size:18px">결</b></span><span class="hx"><b>진로 결정(목표 정하기·내 로드맵)</b><span>찜한 항목과 진단 추천을 비교해 목표 산업·직무 1개 조합을 정하면, 같은 탭의 ‘내 로드맵’에 맞춤 계획이 만들어집니다.</span><span>PDF로 저장해 상담이나 짝과 공유할 수 있습니다.</span></span></div>
     </div>
-    <p class="muted small" style="margin:8px 4px 4px">마음에 드는 산업·공공기관·직무에 <b>☆ 찜 하기</b>를 누르면 진로 결정의 관심목록에 자동으로 모입니다. 입력 내용은 이 기기 브라우저에만 저장됩니다.</p>
+    <p class="muted small" style="margin:8px 4px 4px">마음에 드는 산업·공공기관·직무에 <b>☆ 찜 하기</b>를 누르면 진로 결정의 관심목록에 자동으로 모입니다. 입력 내용은 이 기기에 저장되며, 수집에 동의했거나 직접 보낸 내용만 운영기관에 전송됩니다.</p>
     </div>
   </section>
 
@@ -4282,7 +4283,8 @@ function planSelectNote() {
   if (!el) return;
   if (!miss.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.style.display = '';
-  el.innerHTML = '찜한 ' + miss.join('·') + '이(가) 없어 <b>전체 목록</b>을 보여 드립니다. 탐색·진단 단계에서 ☆를 눌러 담으면 이곳에는 찜한 항목만 표시됩니다.';
+  const d = STATE.diagnosis;
+  el.innerHTML = fixJosa('찜한 ' + miss.join('·') + '이(가) 없어 ') + (d ? '<b>진단 추천 후보</b>(찜한 항목 포함)를 보여 드립니다. 다른 항목을 고르려면 탐색 단계에서 ☆를 눌러 담으세요.' : '<b>전체 목록</b>을 보여 드립니다. 탐색·진단 단계에서 ☆를 눌러 담으면 이곳에는 찜한 항목과 진단 후보만 표시됩니다.');
 }
 function renderPrepare() {
   const saved = LS.get(KEYS.plan, {}) || {};
@@ -4881,12 +4883,12 @@ function baseSchedulerTasks(job,prep,st){
     if(/회계|재무|세무|감사/.test(n)) return {practice:'재무자료·전표·결산 예제 분석', output:'재무/회계 분석 시트', interview:'수치 정확성·마감·내부통제 경험'};
     if(/인사|노무|HR|교육/.test(n)) return {practice:'채용·교육·인사데이터 사례 분석', output:'HR 제도/데이터 개선안', interview:'이해관계자 조율·데이터 기반 판단 경험'};
     if(/마케팅|홍보|브랜드|콘텐츠/.test(n)) return {practice:'고객·콘텐츠·캠페인 데이터 분석', output:'캠페인/콘텐츠 기획안', interview:'고객문제 정의·성과지표 개선 경험'};
-    if(/데이터|AI|소프트웨어|개발|IT|정보보안|전산/.test(n)) return {practice:'데이터/코드 기반 미니 과제 구현', output:'GitHub·분석노트·기술 프로젝트', interview:'문제정의·구현·검증·트러블슈팅 경험'};
+    if(/데이터|AI|소프트웨어|ERP|IT|클라우드|네트워크|정보보안|전산/.test(n)) return {practice:'데이터/코드 기반 미니 과제 구현', output:'GitHub·분석노트·기술 프로젝트', interview:'문제정의·구현·검증·트러블슈팅 경험'};
     if(/생산|품질|공정|설비|기계|전기|전자|반도체/.test(n)) return {practice:'공정·품질·설비 문제 사례 분석', output:'공정/품질 개선 프로젝트', interview:'원인분석·개선·안전·품질 경험'};
     if(/영업|구매|SCM|물류/.test(n)) return {practice:'고객/거래/수요·공급 사례 분석', output:'영업·SCM 개선 제안서', interview:'목표달성·협상·고객대응 경험'};
     if(/기획|전략|경영/.test(n)) return {practice:'시장·기업·KPI 사례 분석', output:'사업/전략 기획서', interview:'문제구조화·의사결정·성과관리 경험'};
     if(/디자인|UX|UI/.test(n)) return {practice:'사용자 문제와 레퍼런스 분석', output:'포트폴리오 케이스', interview:'사용자 문제·설계의도·검증 경험'};
-    if(/연구|R&D|개발/.test(n)) return {practice:'논문·특허·기술자료 기반 실험/설계', output:'연구·개발 프로젝트 요약', interview:'가설·실험·분석·개선 경험'};
+    if(/연구|R&D/.test(n)) return {practice:'논문·특허·기술자료 기반 실험/설계', output:'연구·개발 프로젝트 요약', interview:'가설·실험·분석·개선 경험'};
     return {practice:n+' 실제 업무 사례 분석', output:n+' 직무 프로젝트', interview:'직무 문제해결·협업·성과 경험'};
   })();
   return [
