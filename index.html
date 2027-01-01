@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.286 (2027-01-02): 요정 말풍선 자동 표시 중지·버튼 축소, 직무 모두 펼치기 위치, '위 메뉴로'. sw.js v177 -->
 <!-- v12.285 (2027-01-02): 상자 모양·바탕·둥글기 통일. sw.js v176 -->
 <!-- v12.284 (2027-01-02): 테두리·글자 크기·색·굵기 통일. sw.js v175 -->
 <!-- v12.283 (2027-01-02): 공공기관 용어 풀이를 상세 맨 아래로, 삼각형 14px. sw.js v174 -->
@@ -1442,6 +1443,9 @@ button.ch-step{cursor:pointer}.ch-step.done{border-color:var(--line,#E1E5EC);bac
 @media print{.kindbar.kt{display:none!important}}
 
 #fbLink{display:inline-block;padding:4px 2px;margin:-4px -2px}
+/* v12.286: 요정 버튼 44px, 스크롤 중에는 잠시 숨김 */
+.fx-btn{width:44px!important;height:44px!important}
+.fx-btn{transition:opacity .2s}#fxWrap.fx-scroll .fx-btn{opacity:0;pointer-events:none}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5155932171703051"
      crossorigin="anonymous"></script>
@@ -8242,7 +8246,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     W = document.createElement('div'); W.id = 'fxWrap'; W.className = 'no-print';
     W.innerHTML = '<div class="fx-bubble" id="fxBubble" role="dialog" aria-label="도우미 요정" hidden></div><button type="button" class="fx-btn" id="fxBtn" aria-expanded="false" aria-controls="fxBubble"></button>';
     document.body.appendChild(W); B = document.getElementById('fxBubble'); BTN = document.getElementById('fxBtn');
-    BTN.addEventListener('click', function () { if (B.hidden) { auto = false; openBubble('menu'); } else if (auto) { auto = false; clearTimeout(hideT); } else closeBubble(); });
+    BTN.addEventListener('click', function () { if (B.hidden) { auto = false; openBubble(fst().intro ? 'menu' : 'intro'); } else if (auto) { auto = false; clearTimeout(hideT); } else closeBubble(); });
     B.addEventListener('click', onBubble); B.addEventListener('keydown', onBubble);
     B.addEventListener('mouseenter', function () { clearTimeout(hideT); }); B.addEventListener('focusin', function () { clearTimeout(hideT); });
     document.addEventListener('keydown', function (e) {
@@ -8250,13 +8254,17 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
       if (MODAL && !MODAL.classList.contains('hidden')) { closeLook(); return; }
       if (B && !B.hidden) { closeBubble(); BTN.focus(); }
     });
+    var scT; window.addEventListener('scroll', function () {
+      if (!B.hidden || document.activeElement === BTN) return;
+      W.classList.add('fx-scroll'); clearTimeout(scT); scT = setTimeout(function () { W.classList.remove('fx-scroll'); }, 700);
+    }, { passive: true });
     paintBtn();
   }
   function paintBtn() {
     if (!W) return; var f = fst(), c = CH_BY[f.ch];
     W.hidden = !f.on; W.classList.toggle('fx-left', f.side === 'L');
     var g = typeof window.gwStage === 'function' ? window.gwStage() : null;
-    BTN.innerHTML = fairySvg(c, 52) + (g && g.i ? '<span class="fx-stage" aria-hidden="true">' + g.e + '</span>' : ''); BTN.setAttribute('data-stage', g ? g.i : 0);
+    BTN.innerHTML = fairySvg(c, 40) + (g && g.i ? '<span class="fx-stage" aria-hidden="true">' + g.e + '</span>' : ''); BTN.setAttribute('data-stage', g ? g.i : 0);
     BTN.setAttribute('aria-label', '도우미 요정 ' + c.n + (g && g.i ? ', ' + g.n + ' 단계' : '') + ' 열기');
   }
   function tipsFor() { return pick(TIPS, curPage) || TIPS['homePage:DISC']; }
@@ -8338,8 +8346,8 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     curPage = nk; tipIdx = 0; clearTimeout(showT);
     if (!B.hidden && !auto) { openBubble('menu'); return; }
     var f = fst(); if (!f.on) { return; }
-    var firstSeen = f.mode !== 'off' && !f.seen[curPage], again = f.mode === 'always' && f.seen[curPage];
-    if (f.intro && !firstSeen && !again) { if (!B.hidden && auto) closeBubble(); return; }
+    /* v12.286: 첫 방문 화면을 가리지 않도록, '화면마다 짧게'를 고른 경우에만 말풍선을 자동으로 띄움 */
+    if (f.mode !== 'always') { if (!B.hidden && auto) closeBubble(); return; }
     var tries = 0;
     function attempt() {
       if (modalOpen()) { if (++tries < 40) showT = setTimeout(attempt, 1000); return; }
@@ -8361,7 +8369,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     h += '<h3 class="disc-h3" style="margin-top:4px">🧚 도우미 요정</h3>';
     h += '<label class="lk-sw"><input type="checkbox" data-lk="fon"' + (f.on ? ' checked' : '') + '><span>요정 도우미 켜기</span></label>';
     h += '<div class="lk-grid c5" role="group" aria-label="요정 고르기">' + CHARS.map(function (c) { return '<button type="button" data-lk="ch" data-v="' + c.k + '" aria-pressed="' + (f.ch === c.k) + '"><span class="lk-fx">' + fairySvg(c, 52) + '</span><b>' + c.n + '</b></button>'; }).join('') + '</div>';
-    h += '<h3 class="disc-h3" style="font-size:14px;margin:10px 0 4px">말풍선 안내 방식</h3><div class="lk-grid c3" role="group" aria-label="안내 방식">' + [['first', '처음 한 번만'], ['always', '화면마다 짧게'], ['off', '안 함']].map(function (a) { return '<button type="button" data-lk="mode" data-v="' + a[0] + '" aria-pressed="' + (f.mode === a[0]) + '"><b>' + a[1] + '</b></button>'; }).join('') + '</div>';
+    h += '<h3 class="disc-h3" style="font-size:14px;margin:10px 0 4px">말풍선 안내 방식</h3><div class="lk-grid c3" role="group" aria-label="안내 방식">' + [['first', '누를 때만'], ['always', '화면마다 짧게']].map(function (a) { return '<button type="button" data-lk="mode" data-v="' + a[0] + '" aria-pressed="' + ((f.mode === 'always' ? 'always' : 'first') === a[0]) + '"><b>' + a[1] + '</b></button>'; }).join('') + '</div>';
     h += '<div class="lk-grid c2" role="group" aria-label="요정 위치">' + [['R', '오른쪽 아래'], ['L', '왼쪽 아래']].map(function (a) { return '<button type="button" data-lk="side" data-v="' + a[0] + '" aria-pressed="' + (f.side === a[0]) + '"><b>' + a[1] + '</b></button>'; }).join('') + '</div>';
     h += '<h3 class="disc-h3">🎨 색상</h3><div class="lk-grid c3" role="group" aria-label="색상 고르기">' + THEMES.map(function (t) { return '<button type="button" data-lk="th" data-v="' + t.k + '" aria-pressed="' + (th === t.k) + '"><span class="lk-dot" style="background:' + t.c + '"></span><b>' + t.n + '</b></button>'; }).join('') + '</div>';
     h += '<h3 class="disc-h3">🔤 글꼴</h3><div class="lk-grid c1" role="group" aria-label="글꼴 고르기">' + FONTS.map(function (x) { return '<button type="button" data-lk="fo" data-v="' + x.k + '" aria-pressed="' + (fo === x.k) + '" style="font-family:' + x.f.replace(/"/g, '&quot;') + '"><b>' + x.n + '</b><span>가나다라마 헬퍼탐 Abc 123</span></button>'; }).join('') + '</div>';
@@ -8500,7 +8508,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     PAGES.forEach(function (id) {
       var pg = document.getElementById(id); if (!pg || pg.querySelector(':scope > .sub-back')) return;
       var d = document.createElement('div'); d.className = 'sub-back no-print';
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.setAttribute('data-back', ''); b.textContent = '↑ 하위 분류로 돌아가기';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.setAttribute('data-back', ''); b.textContent = '↑ 위 메뉴로';
       b.addEventListener('click', function () { goBar(pg); }); d.appendChild(b); pg.appendChild(d);
     });
   }
@@ -8542,7 +8550,9 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     var t = document.createElement('div'); t.className = 'fx-tools no-print';
     t.innerHTML = '<button type="button" data-fx-all="1">모두 펼치기</button><button type="button" data-fx-all="0">모두 접기</button>';
     t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.classList.toggle('fx-why', on); d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more,.news-fold,.evidence-legend')) return; x.open = on; }); });
-    d.insertBefore(t, d.querySelector(':scope > details.fx'));
+    var at = d.querySelector(':scope > details.fx, :scope > details.more:not(.gloss):not(.company-more)'); var pv = at.previousElementSibling; /* v12.286: 직무의 'AI 시대 업무 지도'처럼 감싼 접기 상자도 버튼 아래에 */
+    if (pv && pv.firstElementChild && pv.firstElementChild.matches('details.more')) at = pv;
+    d.insertBefore(t, at);
   }
   function foldLearn() {
     document.querySelectorAll('#industryPage .learn,#publicPage .learn,#jobPage .learn').forEach(function (l) {
