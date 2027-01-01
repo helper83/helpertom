@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.281 (2027-01-02): 대표기업을 열면 소개가 바로 보임, 앞→본→뒤 산업 화살표 연결. sw.js v172 -->
 <!-- v12.280 (2027-01-02): 기업·기관 소개 오류 4건 수정, 주소 확인 23곳 ‘재확인 필요’ 표시 정리·사실 보강. sw.js v171 -->
 <!-- v12.279 (2027-01-02): 대표기업·기관을 취업 준비 정보 앞으로 이동, ‘이 회사를 고른 이유’를 ‘기업·기관 소개’로 바꾸고 소개 문장 549건 정리. sw.js v170 -->
 <!-- v12.278 (2027-01-02): 산업 화면의 산업 설명·전망 삭제. sw.js v169 -->
@@ -488,6 +489,13 @@ ul.list li{margin:3px 0;font-size:14px;color:var(--ink2)}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .three>div{border:1px solid var(--line2);border-radius:var(--r-md);padding:12px}
 .three b{display:block;font-size:13px;margin-bottom:4px}
+.chain{display:flex;flex-direction:column;align-items:stretch;margin-top:6px}
+.chain-box{border:1px solid #A9B7C9;border-radius:12px;padding:12px;min-width:0}
+.chain-box>b{display:block;font-size:13px;margin-bottom:4px}
+.chain-me{background:var(--sunk);border:2px solid var(--primary-ink);text-align:center;font-weight:700}
+.chain-arrow{text-align:center;font-size:22px;line-height:1;padding:4px 0;color:var(--primary-ink);font-weight:700}
+.chain-arrow::before{content:'↓'}
+@media(min-width:641px){.chain{flex-direction:row;align-items:center}.chain-box{flex:1 1 0}.chain>.chain-box{align-self:stretch}.chain-me{flex:0 1 180px;display:flex;flex-direction:column;justify-content:center}.chain-arrow{padding:0 6px}.chain-arrow::before{content:'→'}}
 .three p{font-size:14px;color:var(--ink2);margin:0}
 .ask{border:1px solid var(--line2);border-radius:var(--r-md);padding:12px 14px;margin:12px 0;background:var(--surface)}
 .ask>b{display:block;margin-bottom:4px}
@@ -843,7 +851,6 @@ footer .btn{font-size:13px}
 .fx-peek{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--ink-sub,#5B6675)}
 .fx[open] .fx-peek{display:none}
 .fx-tools{display:flex;gap:8px;margin:10px 0 4px}
-@media screen{.detail:not(.fx-why) .co-item[data-fx]>.company-intro:not(.on){display:none}}
 .fx-tools button{min-height:44px;padding:0 14px;border:1.5px solid var(--line-blue,#C9DCEE);background:var(--surface,#fff);border-radius:var(--r-md,10px);font:inherit;font-size:14px;font-weight:700;color:var(--primary-ink,#1E5C8F);cursor:pointer}
 .learn>details.fx-learn>summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
 .learn>details.fx-learn>summary::-webkit-details-marker{display:none}
@@ -2905,10 +2912,13 @@ function showIndustryNow(code) {
     '</div>' +
     (splitList(ind.subIndustries).length ? '<div style="margin-top:12px"><b class="small">대표 세부시장</b>' + tagList(first(ind.subIndustries, 6)) + '</div>' : '') +
     '<div style="margin-top:14px"><b class="small">앞뒤 산업 연결</b></div>' +
-    '<div class="three">' +
-    '<div><b>앞(원료·부품 공급)</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
-    '<div><b>뒤(제품 사용)</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div>' +
-    '<div><b>융합(함께 변화)</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div></div>' +
+    '<div class="chain">' +
+    '<div class="chain-box"><b>앞(원료·부품 공급)</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
+    '<div class="chain-arrow" aria-hidden="true"></div>' +
+    '<div class="chain-box chain-me"><b>본 산업</b><span>' + esc(ind.name || '') + '</span></div>' +
+    '<div class="chain-arrow" aria-hidden="true"></div>' +
+    '<div class="chain-box"><b>뒤(제품 사용)</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div></div>' +
+    '<div class="chain-box" style="margin-top:10px"><b>융합(함께 변화)</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div>' +
     '<p class="muted small" style="margin-top:8px">앞·뒤 산업도 같은 직무를 뽑습니다. 지원 범위를 넓혀 보세요.</p>' +
     '<div class="btn-row no-print" style="margin-top:12px">' + starButton('INDUSTRY', ind.code || code, ind.name || code) + '<button type="button" class="btn sm" onclick="startPlan({i:\'' + esc(ind.code || code) + '\'})">이 산업으로 진로 결정 →</button></div>' +
     '<p class="industry-intro-help">☆ 찜 하기를 누르면 <b>진로 결정 → 내가 찜한 관심목록</b>에 바로 표시되고, 진로 결정의 목표 산업 선택 목록에서도 ★ 찜한 항목으로 우선 노출됩니다.</p>' +
