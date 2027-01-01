@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.289 (2027-01-02): 기업·기관명 옆 홈페이지 버튼 한 줄. sw.js v180 -->
 <!-- v12.288 (2027-01-02): 둥근 버튼·안쪽 더 보기 상자 축소. sw.js v179 -->
 <!-- v12.287 (2027-01-02): 진단 동의 요약·접기, 작은 링크 확대, 휴대폰 상단 줄 접힘. sw.js v178 -->
 <!-- v12.286 (2027-01-02): 요정 말풍선 자동 표시 중지·버튼 축소, 직무 모두 펼치기 위치, '위 메뉴로'. sw.js v177 -->
@@ -1106,6 +1107,10 @@ body button.tag.link,body a.tag.link,body .action-links .action-link,body .name-
 body .action-links .action-link,body .name-actions .home-link{display:inline-flex;align-items:center;justify-content:center}
 body .tags,body .action-links{gap:6px}
 body #industryPage .detail details details>summary,body #publicPage .detail details details>summary,body #jobPage .detail details details>summary{min-height:36px!important;padding-top:4px!important;padding-bottom:4px!important;font-size:14px!important}
+/* v12.289: 기업·기관명과 홈페이지 버튼을 한 줄에 */
+body .co-item .name-actions{flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px}
+body .co-item .name-actions .nm{flex:0 1 auto;min-width:0;margin:0}
+body .co-item .name-actions .home-link{flex:none;align-self:center;margin:0;min-height:26px!important;padding:1px 8px!important;font-size:12px!important;line-height:1.4!important}
 </style>
 
 <style id="majorStyle">
