@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.264 (2027-01-01): 모두 펼치기에서 오늘의 기사도 제외. sw.js v155 -->
 <!-- v12.263 (2027-01-01): 모두 펼치기에서 용어 풀이와 기업 상세는 제외(화면 길이 조절). 모두 접기는 전부 닫음. sw.js v154 -->
 <!-- v12.262 (2027-01-01): 산업·공공기관·직무 상세의 모두 펼치기/접기가 구역 안쪽의 상세 보기·더 보기·용어 풀이까지 함께 여닫도록 수정. sw.js v153 -->
 <!-- v12.261 (2027-01-01): 용어 사전 검색창. sw.js v152 -->
@@ -8466,7 +8467,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     if (n < 2) return;
     var t = document.createElement('div'); t.className = 'fx-tools no-print';
     t.innerHTML = '<button type="button" data-fx-all="1">모두 펼치기</button><button type="button" data-fx-all="0">모두 접기</button>';
-    t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more')) return; x.open = on; }); });
+    t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more,.news-fold')) return; x.open = on; }); });
     d.insertBefore(t, d.querySelector(':scope > details.fx'));
   }
   function foldLearn() {
