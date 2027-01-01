@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.266 (2027-01-01): 산업 화면의 오늘의 기사·용어 풀이·근거 표시를 대표기업 목록 아래로 이동, 모두 펼치기에서 이 회사를 고른 이유 표시, 오늘의 기사에 펼치기·접기 표시 추가. sw.js v157 -->
 <!-- v12.265 (2027-01-01): 모두 펼치기에서 근거 표시 읽는 법도 제외. sw.js v156 -->
 <!-- v12.264 (2027-01-01): 모두 펼치기에서 오늘의 기사도 제외. sw.js v155 -->
 <!-- v12.263 (2027-01-01): 모두 펼치기에서 용어 풀이와 기업 상세는 제외(화면 길이 조절). 모두 접기는 전부 닫음. sw.js v154 -->
@@ -544,6 +545,8 @@ details.more>.in{padding:0 14px 14px}
 .news-box{margin-top:10px}
 .news-fold{border:1.5px solid var(--line);border-radius:var(--r-md);background:#fff}
 .news-fold>summary{min-height:44px;display:flex;align-items:center;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer}
+.news-fold>summary::after{content:"펼치기";margin-left:auto;padding-left:10px;flex:none;font-size:12px;color:var(--primary-ink);font-weight:600}
+.news-fold[open]>summary::after{content:"접기"}
 .news-list{list-style:none;margin:0;padding:0 14px}
 .news-list li{border-top:1px solid var(--line)}
 .news-list a{display:block;min-height:44px;padding:10px 0;color:inherit;text-decoration:none}
@@ -822,6 +825,7 @@ footer .btn{font-size:13px}
 .fx>summary:focus-visible{outline:2px solid var(--primary,#1E7BC4);outline-offset:2px;border-radius:6px}
 .fx>.fx-body{padding:0 0 14px}
 .fx-tools{display:flex;gap:8px;margin:10px 0 4px}
+@media screen{.detail:not(.fx-why) .co-item[data-fx]>.company-intro:not(.on){display:none}}
 .fx-tools button{min-height:44px;padding:0 14px;border:1.5px solid var(--line-blue,#C9DCEE);background:var(--surface,#fff);border-radius:var(--r-md,10px);font:inherit;font-size:14px;font-weight:700;color:var(--primary-ink,#1E5C8F);cursor:pointer}
 .learn>details.fx-learn>summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
 .learn>details.fx-learn>summary::-webkit-details-marker{display:none}
@@ -2881,15 +2885,7 @@ function showIndustryNow(code) {
     '<p class="industry-intro-help">☆ 찜 하기를 누르면 <b>진로 결정 → 내가 찜한 관심목록</b>에 바로 표시되고, 진로 결정의 목표 산업 선택 목록에서도 ★ 찜한 항목으로 우선 노출됩니다.</p>' +
   '</div>';
 
-  h += '<div class="news-box no-print" data-news="1"></div>';
-  h += '%%GLOSS%%';
   h += '<h3>대표기업·기관 ' + companies.length + '곳 <span class="muted small">· 매출·수익 규모가 큰 곳</span></h3>';
-  h += '<details class="more evidence-legend"><summary>근거 표시 읽는 법</summary><div class="in small">' +
-    '<p><b>채용근거 A+~C</b> · 기업 평가가 아니라 채용정보를 어디까지 확인했는지의 수준입니다(A+ 최근 신입 공고 확인 → C 공식 채널만 확인). <b>채용근거 미수록</b>은 아직 앱에 근거가 없다는 뜻입니다.</p>' +
-    '<p><b>회사 실제 직무명</b> · 채용공고·공식 직무소개에서 확인한 이름입니다. <b>대표직무</b>는 직접 확인이 부족해 채용·직무자료로 정리한 이름이고, <b>탐색용 직무</b>은 112개 직무 기준으로 연결한 참고 분류입니다.</p>' +
-    '<p><b>직무명 확인 표시</b> · <b>✔ 채용공고 확인완료</b>: 실제 채용공고(회사 공식 채용 또는 채용 사이트)에서 이 직무명을 확인했어요. <b>△ 채용공고 확인필요</b>: 회사가 이 분야를 채용하는 것은 확인했지만 정확한 직무명은 공고로 확인해야 해요. <b>? 채용공고 확인필요</b>: 자료를 바탕으로 정리한 대표 직무명이라 실제 공고와 다를 수 있어요.</p>' +
-    '<p><b>근거 링크</b> · ‘채용공고 근거’는 모집 여부·직무명 확인용, ‘직무·업무 근거’는 공식 직무소개·직무인터뷰 등 실제 업무 이해용입니다. 직접 자료가 없으면 ‘직무·업무 자료 찾기’ 검색 링크로 대신합니다.</p>' +
-    '</div></details>';
   if (companies.length) {
     h += '<div class="co">' + companies.map(function (c, companyIdx) {
       const sub = [c.type, c.theme ? '테마 ' + c.theme : '', c.secondaryIndustry ? '연관산업 ' + c.secondaryIndustry : ''].filter(Boolean).join(' · ');
@@ -2926,6 +2922,15 @@ function showIndustryNow(code) {
   } else {
     h += '<p class="muted small">수록된 대표기업이 없습니다. 산업명으로 채용공고를 검색해 보세요.</p>';
   }
+
+  /* v12.266: 오늘의 기사·용어 풀이·근거 표시는 대표기업 목록 아래(접기 구역 밖)에 둠 */
+  h += '<div class="fx-out"><div class="news-box no-print" data-news="1"></div>%%GLOSS%%';
+  h += '<details class="more evidence-legend"><summary>근거 표시 읽는 법</summary><div class="in small">' +
+    '<p><b>채용근거 A+~C</b> · 기업 평가가 아니라 채용정보를 어디까지 확인했는지의 수준입니다(A+ 최근 신입 공고 확인 → C 공식 채널만 확인). <b>채용근거 미수록</b>은 아직 앱에 근거가 없다는 뜻입니다.</p>' +
+    '<p><b>회사 실제 직무명</b> · 채용공고·공식 직무소개에서 확인한 이름입니다. <b>대표직무</b>는 직접 확인이 부족해 채용·직무자료로 정리한 이름이고, <b>탐색용 직무</b>은 112개 직무 기준으로 연결한 참고 분류입니다.</p>' +
+    '<p><b>직무명 확인 표시</b> · <b>✔ 채용공고 확인완료</b>: 실제 채용공고(회사 공식 채용 또는 채용 사이트)에서 이 직무명을 확인했어요. <b>△ 채용공고 확인필요</b>: 회사가 이 분야를 채용하는 것은 확인했지만 정확한 직무명은 공고로 확인해야 해요. <b>? 채용공고 확인필요</b>: 자료를 바탕으로 정리한 대표 직무명이라 실제 공고와 다를 수 있어요.</p>' +
+    '<p><b>근거 링크</b> · ‘채용공고 근거’는 모집 여부·직무명 확인용, ‘직무·업무 근거’는 공식 직무소개·직무인터뷰 등 실제 업무 이해용입니다. 직접 자료가 없으면 ‘직무·업무 자료 찾기’ 검색 링크로 대신합니다.</p>' +
+    '</div></details></div>';
 
   const assocList = ind.relatedAssociations || [];
   if (assocList.length) {
@@ -8463,12 +8468,12 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
         cur = document.createElement('details'); cur.className = 'fx'; if (n === 0) cur.open = true; n++;
         var sm = document.createElement('summary'); d.insertBefore(cur, e); sm.appendChild(e); cur.appendChild(sm);
         var body = document.createElement('div'); body.className = 'fx-body'; cur.appendChild(body); cur._b = body;
-      } else if (cur) { cur._b.appendChild(e); }
+      } else if (cur && !e.classList.contains('fx-out')) { cur._b.appendChild(e); }
     });
     if (n < 2) return;
     var t = document.createElement('div'); t.className = 'fx-tools no-print';
     t.innerHTML = '<button type="button" data-fx-all="1">모두 펼치기</button><button type="button" data-fx-all="0">모두 접기</button>';
-    t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more,.news-fold,.evidence-legend')) return; x.open = on; }); });
+    t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.classList.toggle('fx-why', on); d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more,.news-fold,.evidence-legend')) return; x.open = on; }); });
     d.insertBefore(t, d.querySelector(':scope > details.fx'));
   }
   function foldLearn() {
@@ -8485,7 +8490,8 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
       it.setAttribute('data-fx', '1');
       var rest = Array.prototype.slice.call(it.children, 1); if (!rest.length) return;
       var dt = document.createElement('details'); dt.className = 'fx-co'; var sm = document.createElement('summary'); sm.textContent = '상세 보기'; dt.appendChild(sm);
-      rest.forEach(function (e) { dt.appendChild(e); }); it.appendChild(dt);
+      var why = null; rest.forEach(function (e) { if (e.classList.contains('company-intro')) why = e; else dt.appendChild(e); }); it.appendChild(dt);
+      if (why) { it.insertBefore(why, dt); dt.addEventListener('toggle', function () { why.classList.toggle('on', dt.open); }); }
     });
   }
   function run() { BOXES.forEach(function (id) { var b = document.getElementById(id); if (b) { foldDetail(b); foldCo(b); } }); }
