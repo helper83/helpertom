@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.274 (2027-01-02): 산업 설명·전망을 앞뒤 산업 안내 뒤의 접기 상자로 이동. sw.js v165 -->
 <!-- v12.273 (2027-01-02): 산업 화면의 이해 질문·취업 준비 포인트를 접힌 상태로 시작. sw.js v164 -->
 <!-- v12.272 (2027-01-01): 접힌 대표기업·세부직무 제목에 이름 3개 미리보기. sw.js v163 -->
 <!-- v12.271 (2027-01-01): 산업·직무 화면은 개요만 처음부터 보이고 나머지는 접힌 상태. sw.js v162 -->
@@ -2907,16 +2908,21 @@ function showIndustryNow(code) {
   const risks = String(ind.risks || '').split(/\s*\/\s*/).filter(Boolean);
   h += provBadge(ind.code);
   h += '<h3>산업 개요와 앞뒤 산업 연결</h3>' +
-    (ind.growthOutlook ? '<p>' + esc(formatOutlook(ind.growthOutlook)) + '</p>' : '') +
-    ((ind.growthOutlookSources && ind.growthOutlookSources.length) ? '<p class="note" style="font-size:12px">출처 · ' + ind.growthOutlookSources.map(function(x){return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '출처') + '</a>';}).join(' · ') + ' · 근거수준 ' + esc(ind.growthOutlookConfidence || '') + ' (' + esc(ind.growthOutlookVerifiedAt || ind.updatedAt || '') + ' 검증)</p>' : '') +
     '<div class="three">' +
     '<div><b>부품·소재 산업 · 원료·부품·장비 공급</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
     '<div><b>수요 산업 · 이 산업의 제품을 쓰는 곳</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div>' +
     '<div><b>융합산업 · 함께 바뀌는 영역</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div></div>' +
+    '<p class="muted small">앞(원료·부품 공급)·뒤(제품 사용) 산업 연결은 취업 탐색용 분류입니다. 연결 산업의 기업도 같은 직무를 채용하므로 지원 범위를 넓힐 때 활용하세요.</p>';
+
+  /* v12.274: 전망 설명·출처·성장동력·리스크는 앞뒤 산업 안내 뒤의 접기 상자로 */
+  const about = 
+    (ind.growthOutlook ? '<p>' + esc(formatOutlook(ind.growthOutlook)) + '</p>' : '') +
+    ((ind.growthOutlookSources && ind.growthOutlookSources.length) ? '<p class="note" style="font-size:12px">출처 · ' + ind.growthOutlookSources.map(function(x){return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '출처') + '</a>';}).join(' · ') + ' · 근거수준 ' + esc(ind.growthOutlookConfidence || '') + ' (' + esc(ind.growthOutlookVerifiedAt || ind.updatedAt || '') + ' 검증)</p>' : '') +
     ((drivers.length || risks.length) ? '<div class="grid g2" style="margin-top:8px">' +
       (drivers.length ? '<div><b>성장동력</b>' + listHtml(drivers) + '</div>' : '') +
       (risks.length ? '<div><b>리스크</b>' + listHtml(risks) + '</div>' : '') + '</div>' : '') +
-    '<p class="muted small">앞(원료·부품 공급)·뒤(제품 사용) 산업 연결은 취업 탐색용 분류입니다. 연결 산업의 기업도 같은 직무를 채용하므로 지원 범위를 넓힐 때 활용하세요.</p>';
+    '';
+  if (about) h += '<details class="more"><summary>산업 설명·전망</summary><div class="in">' + about + '</div></details>';
 
   h += '<details class="more"><summary>이 산업을 이해하는 질문</summary><div class="in"><ul class="list">' +
     '<li>' + esc(joinOr(ind.productsServices, '대표 제품·서비스', 3)) + ' 중 내가 관심 있는 세부시장은 어디인가?</li>' +
