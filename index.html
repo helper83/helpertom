@@ -8551,7 +8551,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     t.innerHTML = '<button type="button" data-fx-all="1">모두 펼치기</button><button type="button" data-fx-all="0">모두 접기</button>';
     t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.classList.toggle('fx-why', on); d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more,.news-fold,.evidence-legend')) return; x.open = on; }); });
     var at = d.querySelector(':scope > details.fx, :scope > details.more:not(.gloss):not(.company-more)'); var pv = at.previousElementSibling; /* v12.286: 직무의 'AI 시대 업무 지도'처럼 감싼 접기 상자도 버튼 아래에 */
-    if (pv && pv.firstElementChild && pv.firstElementChild.matches('details.more')) at = pv;
+    if (pv && pv.id === 'aiRoleBox') at = pv; /* 내용은 나중에 채워짐 */
     d.insertBefore(t, at);
   }
   function foldLearn() {
