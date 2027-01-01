@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.275 (2027-01-02): 산업·직무 상자 테두리 통일, 최신 이슈·채용공고·주요 업무 접기, 전망은 2026년 이후 내용, 앞·뒤 산업 용어 간소화. sw.js v166 -->
 <!-- v12.274 (2027-01-02): 산업 설명·전망을 앞뒤 산업 안내 뒤의 접기 상자로 이동. sw.js v165 -->
 <!-- v12.273 (2027-01-02): 산업 화면의 이해 질문·취업 준비 포인트를 접힌 상태로 시작. sw.js v164 -->
 <!-- v12.272 (2027-01-01): 접힌 대표기업·세부직무 제목에 이름 3개 미리보기. sw.js v163 -->
@@ -877,6 +878,14 @@ footer .btn{font-size:13px}
 .zA{background:#E3F0FB;color:#145A92}.zB{background:#FFF1D6;color:#7A4F00}.zC{background:#DFF3E6;color:#1E6B3F}
 .ai-bar{display:flex;height:24px;border-radius:6px;overflow:hidden;font-size:12px;line-height:24px;text-align:center}
 @media print{.ai-role>summary{display:none}}
+.more>summary::after{white-space:nowrap;flex:none}
+/* v12.275: 산업·직무 탐색의 내용 상자 테두리 통일(1px 실선·같은 색·모서리 12px) */
+#industryDetail .detail :is(.industry-intro-card,details.fx,details.more,details.news-fold,.ov-box,.ask,.warn,.co-item,.quick>div,.three>div,.grid>div,.tbl-wrap,.actual-role-chips,.actual-role-row,.company-fact,.role-verify-note,.recruit-evidence,.live-q),
+#jobDetail .detail :is(details.fx,details.more,.ov-box,.ask,.warn,.quick>div,.three>div,.grid>div,.tbl-wrap,.live-q){border:1px solid #A9B7C9!important;border-radius:12px!important;box-shadow:none}
+#industryDetail .detail details.fx,#jobDetail .detail details.fx{margin:10px 0;padding:0 10px}
+#industryDetail .detail .live,#jobDetail .detail .live{border:0;padding:0;margin:0;background:none}
+#industryDetail .detail .ov-box,#jobDetail .detail .ov-box{padding:10px 12px;margin:10px 0}
+#jobDetail .detail .ov-box>*{margin:4px 0}
 </style>
 <!-- v9.3 (2026-09-24): 95개 직무 자격증명 재검증(J15·J16·J54·J55·J56·J60·J61 오적용 수정), 신규 5개 기업 심화항목(실제직무·채용근거) 보강, 500개 대표기업 중 25곳(포스코·한국전력·KAI 등) 심화항목(채용근거·실제직무) 보강(잔여 181곳) | <!-- v9.2 (2026-09-24): 설명 보강 백로그 206곳(선정이유·주요사업 공통문구 교체), 산업당 9곳뿐이던 5개 산업군(F04·F06·F15·F23·F40)에 대표기업 1곳씩 추가(TSK코퍼레이션·한화임팩트·TYM·KCTC·토스뱅크)해 500곳→여전히 500곳(신규 5+누락분 조정), 중앙공공기관 342곳 유형별 집계 외부자료 재대조 및 15곳 표본 검증 | <!-- v9.1 (2026-09-24): 대표기업 500곳 웹 교차검증 반영(사명 변경·합병·매각·계열 변경·순위 표현·조직 유형·잘못된 채용 링크), 중복·소멸 기업 5곳 정리 | v9.0 (2026-09-24): 대학생 눈높이 용어 정비(가치사슬→산업 속 위치, 산출물→결과물, 포지션→직무명, 강한 일치→나와 비슷한 점 등), 조사 오류 수정(직무별 ‘산업별로 달라지는 점’ 90건·스케줄러), DB 내부 검수 문구 순화, 화면별 ‘용어 풀이’·앱 정보 ‘용어 사전’ 추가 | v8.9.1 (2026-09-24): 체감 평가 카드를 ‘산업 × 직무 조합 후보 TOP5’ 앞으로 이동 | v8.9 (2026-09-24): 동의 사용자 대상 ‘결과 체감 평가·개선 의견’ 카드(흥미·가치·준비도 판정, TOP3 직무·산업 후보별 체감 일치, 전체 일치·유용성, 빠진 직무, 개선 의견) → 운영기관 구글 시트(helper83) 전송, 개인정보 자동 가림 | v8.8 (2026-09-24): 흥미 기준값 확정(STRONG 직업코드표 562개 직업의 Holland 코드 0.7 + 직무정의 초안 0.3, 육각형 거리 등급화), 가치 기준값 보정(가이드 Part2 유형별 가치 + Part4 13개 가치 적합직업), 산업 기준값은 대표 직무 가중평균(TF-IDF), 준비도·적응력 3단계 구간(Part5) | v8.7 (2026-09-24): 흥미·가치 패턴 비교 채점, 전체 순위·점수차 안내, 근무 조건 주의 문구, 용어 통일(후보·근무 조건·KSA 태도), 군더더기 제거 | v8.6 (2026-09-24): 직무대영역 21개(건설·건축·부동산 / 환경·에너지·산업안전 분리), 이름 9개 쉬운 말, 카드 설명 자동 생성 | v8.5 (2026-09-24): 산업 생태계 10개로 재구성(제약·바이오·헬스케어 분리, 정보보안→IT), 생태계 이름·설명 쉬운 말로 | v8.4 (2026-09-24): '디지털 횡단산업'→'IT·소프트웨어·플랫폼', 생태계 카드에 포함 산업 표시 | v8.3 (2026-09-24): 쉬운 말 적용(준비 필요 배지·직무명 확인 ✔/△/?·준비도 지금→필요) | v8.2 (2026-09-24): 용어 통일·혼동 용어 정리·계획 문장/출발점 논리 보정 | v8.1 (2026-09-24): 스케줄러 분기(13주) 접기·펼치기 | v8.0 (2026-09-24): 준비기간 24개월(104주) 확장 | v7.9 (2026-09-24): ChatGPT 수정본 검토 병합(분류 표기·전송주소 고정·철회 안내) · J74 일괄치환 오류는 미반영 | v7.8 (2026-09-23): 진단 전 수집·이용 동의 게이트 · JOB-ALIO 공고 기반 공공기관 직무 연결(244곳)·사업내용 기반 추론(1,353곳) | v7.7: 정합성 점검판 · 관심목록 버튼 오류 수정 · 익명 응답 전송 사전동의제 · 분류 수(9대 산업영역/20대 직무영역) 정정 · 빈 필드 대체 표시 · 스케줄러 보정 -->
 
@@ -1956,6 +1965,20 @@ function formatOutlook(t) {
   if (m) return m[1] + ' 최근 신입 공고에서 자주 보이는 표현: ' + m[2] + '.';
   return t;
 }
+/* v12.275: 산업 설명·전망은 2026년 이후 내용과 연도 없는 일반 설명만 표시. 원자료는 그대로 두고 화면에서만 정리.
+   [문장 앞부분, 2026년 이후 내용만 남긴 문장('' = 숨김)] */
+const OUTLOOK_TRIM = {"F01":[["농식품부는 제1차 스마트농업","농식품부는 2026년 농림 R&D 중 스마트농업에 510억 원을 배정했고, 그린바이오는 2031년 국내 시장 10조 원을 목표로 한다."],["농식품부는 2025년 농산업","농식품부는 2026년 농산업(스마트팜·종자·농약·동물약품 등) 수출 목표를 38억 달러로 세웠다."]],"F02":[["철강 수출은 2025년","수출입은행은 2026년 철강 수출이 3.3% 줄 것으로 전망했다."]],"F04":[["2026년 1월 1일부터 수도권","2026년 1월 1일부터 수도권 생활폐기물 직매립이 전면 금지됐다."]],"F05":[["정부는 2025년 11월","정부는 2026~2040년 제12차 전력수급기본계획을 수립 중이며 재생에너지 확대, 석탄 감축, AI 데이터센터 전력수요를 반영하기로 했다."],["분산에너지 설비는 2025년","분산에너지 설비는 2028년 36.6GW가 목표다."],["한전은 2026~2030년","한전은 2026~2030년 중장기 재무관리계획에서 2026년 별도 영업이익을 2조 1,892억 원으로 내다봤다."]],"F14":[["미국 관세는 2025년","미국 관세는 2026년 15%로 낮아졌다."]],"F15":[["2025년 기계산업은","2026년 2분기 HD건설기계 영업이익은 2,489억 원(+92%)으로 회복세를 보였고, 두산밥캣은 데이터센터 건설 수요를 기대 요인으로 꼽는다."]],"F16":[["두산로보틱스의 2026년","두산로보틱스의 2026년 1~3분기 누적 매출은 491억 원으로 146% 늘었으나 누적 영업손실이 399억 원이고 9월 신임 대표가 선임됐다."]],"F17":[["클락슨 기준","2026년 LNG선 발주는 24% 늘 것이라는 전망이 있다."]],"F19":[["2025년 해외건설 수주는","2026년 상반기 해외건설 수주는 112.8억 달러로 급감했다(중동 -77.2%)."],["주택 인허가도","주택 인허가도 2026년 7월까지 14만 2,328호에 그쳤다."]],"F20":[["2025년 국내 상업용","2026년 상반기에는 리츠가 오피스·호텔의 주요 매수자로 나섰다."],["반면 PF 시장에서","PF 시장의 자금 유출로 주택 개발·시행은 위축됐고, 우량 자산 중심의 양극화가 전망된다."]],"F21":[["2025년 수출은","2026년에는 반도체 호황으로 1~11월 누적 수출이 1조 518억 달러(흑자 3,436억 달러)로 처음 1조 달러를 넘었다."]],"F23":[["해운은 운임 하락으로","해운은 운임 하락으로 HMM의 2026년 1분기 영업이익이 56% 감소했다. [추론]"],["HMM의 2026년 3분기","HMM의 2026년 3분기 매출은 4조 1,271억 원(+52.5%), 영업이익은 약 1조 3,950억 원(+370%), 영업이익률은 34%였다."]],"F28":[["2025년 외식업체",""]],"F29":[["ODM인 코스맥스는","ODM인 코스맥스는 2026년 1분기 매출이 15.9%, 한국콜마는 11.5% 늘었다. [추론]"]],"F33":[["삼성바이오로직스는 2025년","삼성바이오로직스는 2026년 매출 15~20% 성장을 제시했다."]],"F36":[["2025년 방한","정부는 2029~2030년 외래관광객 3,000만명을 목표로 지방 관광과 재방문 확대를 추진한다."]],"F37":[["2025년 국내은행",""]],"F40":[["다만 카카오뱅크의","원화 스테이블코인 제도화 법안은 2026년 11월 국회에 발의됐으나 연내 통과되지 않았다."]],"F41":[["2025년 국내 광고비",""]],"F43":[["2025년 초중고 사교육비는",""],["웅진씽크빅은 2025년",""],["2025년 초중고 사교육비 총액",""]],"F44":[["사랑의열매의","희망2026 캠페인의 개인 기부는 3.5% 줄었다."]],"F46":[["업스테이지는","업스테이지는 2026년 상반기에만 이전 한 해보다 많은 신규 계약을 올렸다고 밝혀 기업 수요 확대가 확인되나 시장 규모 통계는 확인하지 못했다[근거제한]."]],"F47":[["한화투자증권 리포트","구축형 iCube 고객 약 8,000개가 전환 대상으로 남아 있다(한화투자증권, 2026.2)."]],"F50":[["2024년 국내 게임",""],["상장 9개사","상장 게임 9개사 인원은 2026년 6월 19,567명으로 줄었다."]],"F51":[["확인된 동향: ①무허가",""],["③보안·시설관리",""],["고용노동부 조사에서 2025년",""]],"F52":[["확인된 동향: ①한국건설",""],["②한국산업기술시험원","한국산업기술시험원(KTL)의 2026년 정규직 채용공고가 공식 공고 게시판에 올라와 있습니다(KTL 공고 게시판 2026.8.24)."]],"F53":[["①출판유통",""],["③성인 종합독서율",""],["문화체육관광부 ‘2025년",""],["종이책 부진","종이책 부진 속에서 웹툰·웹소설 등 IP 사업은 성장했고, 2026년은 ‘출판산업 진흥 기본계획’ 마지막 해로 전자책·오디오북·AI(편집·번역·교정)와 주문형 인쇄(POD) 등 구조 전환이 핵심 변수입니다(다음·아시아경제 2026.1.9)."]],"F54":[["②돌봄",""],["업계 1위 케어링","업계 1위 케어링은 직영 요양기관 68곳(2026.9)을 운영하며 케어 특화 AI·로봇 도입을 예고했습니다(바이라인네트워크·벤처스퀘어 2026)."]],"F56":[["문화체육관광부 2024년",""],["유무선 중계권은","유무선 중계권은 2027~2031년 계약이 2026년 12월 28일 체결됐으며, 스폰서십 확대와 티켓의 데이터·팬 플랫폼화가 새 일자리 영역으로 거론됩니다(뉴시스·경향스포츠·한국경제)."]],"F57":[["①2024년",""],["③자동차",""],["KAEMS의","KAEMS의 2026년 상반기 매출은 356억 원(+1.2%)으로 반기 순손실 3.6억 원입니다(CEO스코어데일리 2026.9.23)."]],"F59":[["③교육부 중장기","교육부 중장기 계획(2026.6.25)은 2030년 공립 초·중등 학생을 332만 명으로 전망하면서 2027학년도 신규 채용을 초등 2,700~2,900명, 중등 4,700~5,100명으로 제시했습니다(이투데이)."],["교사 명예퇴직이","교사 명예퇴직 감소가 예정돼 신규 채용 여력이 줄 수 있다는 전망이 있습니다(다음·파이낸셜뉴스 2026.6.25)."]],"F60":[["②공공도서관",""],["국립중앙박물관",""]]};
+function recentOutlook(code, t) {
+  var rules = OUTLOOK_TRIM[code] || [];
+  return formatOutlook(t).replace(/\s*\[20\d\d\.\d\d 보강\]/g, '')
+    .replace(/([.!?\]])\s+(?!\[추론)/g, '$1\n').split('\n').map(function (x) {
+      x = x.trim();
+      for (var i = 0; i < rules.length; i++) if (x.indexOf(rules[i][0]) === 0) return rules[i][1];
+      var ys = (x.match(/20[12]\d(?![\d,])/g) || []).map(Number);
+      if (ys.length && Math.max.apply(null, ys) < 2026) return '';
+      return x.replace(/^확인된 동향:\s*/, '').replace(/^[①-⑨]\s*/, '');
+    }).filter(Boolean).join(' ');
+}
 function toast(msg) {
   const el = $('toast');
   el.textContent = msg;
@@ -2298,14 +2321,14 @@ function openPage(pageId) {
   if (pageId === 'diagnosisPage') { STATE.diagEdit = true; diagMode(); renderConsentGate(); updateDiagProgress(); }
   window.scrollTo(0, 0);
 }
-function renderLiveSearch(title, caption, query, actions) {
-  return '<div class="live"><b>' + esc(title) + '</b><div class="muted small">' + esc(caption) + '</div>' +
+function renderLiveSearch(title, caption, query, actions, fold) {
+  return (fold ? '<details class="more live-fold"><summary>' + esc(title) + '</summary><div class="in"><div class="live">' : '<div class="live"><b>' + esc(title) + '</b>') + '<div class="muted small">' + esc(caption) + '</div>' +
     '<div class="live-q">검색어 · ' + esc(query) + '</div><div class="btn-row">' +
     actions.map(function (a, i) {
       return '<a class="btn sm' + (i === 0 ? ' primary' : '') + '" href="' + esc(a.href) + '" target="_blank" rel="noopener noreferrer">' + esc(a.label) + ' (새 창)</a>';
     }).join('') +
     '</div>' +
-    '<div class="muted small" style="margin-top:6px">검색 결과는 각 서비스의 최신 정보입니다. 원문 출처와 날짜를 꼭 확인하세요.</div></div>';
+    '<div class="muted small" style="margin-top:6px">검색 결과는 각 서비스의 최신 정보입니다. 원문 출처와 날짜를 꼭 확인하세요.</div></div>' + (fold ? '</div></details>' : '');
 }
 function searchHref(type, q) {
   const e = encodeURIComponent(q);
@@ -2909,14 +2932,14 @@ function showIndustryNow(code) {
   h += provBadge(ind.code);
   h += '<h3>산업 개요와 앞뒤 산업 연결</h3>' +
     '<div class="three">' +
-    '<div><b>부품·소재 산업 · 원료·부품·장비 공급</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
-    '<div><b>수요 산업 · 이 산업의 제품을 쓰는 곳</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div>' +
-    '<div><b>융합산업 · 함께 바뀌는 영역</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div></div>' +
-    '<p class="muted small">앞(원료·부품 공급)·뒤(제품 사용) 산업 연결은 취업 탐색용 분류입니다. 연결 산업의 기업도 같은 직무를 채용하므로 지원 범위를 넓힐 때 활용하세요.</p>';
+    '<div><b>앞(원료·부품 공급)</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
+    '<div><b>뒤(제품 사용)</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div>' +
+    '<div><b>융합(함께 변화)</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div></div>' +
+    '<p class="muted small">앞·뒤 산업도 같은 직무를 뽑습니다. 지원 범위를 넓혀 보세요.</p>';
 
   /* v12.274: 전망 설명·출처·성장동력·리스크는 앞뒤 산업 안내 뒤의 접기 상자로 */
   const about = 
-    (ind.growthOutlook ? '<p>' + esc(formatOutlook(ind.growthOutlook)) + '</p>' : '') +
+    (ind.growthOutlook ? '<p>' + esc(recentOutlook(ind.code, ind.growthOutlook)) + '</p>' : '') +
     ((ind.growthOutlookSources && ind.growthOutlookSources.length) ? '<p class="note" style="font-size:12px">출처 · ' + ind.growthOutlookSources.map(function(x){return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title || '출처') + '</a>';}).join(' · ') + ' · 근거수준 ' + esc(ind.growthOutlookConfidence || '') + ' (' + esc(ind.growthOutlookVerifiedAt || ind.updatedAt || '') + ' 검증)</p>' : '') +
     ((drivers.length || risks.length) ? '<div class="grid g2" style="margin-top:8px">' +
       (drivers.length ? '<div><b>성장동력</b>' + listHtml(drivers) + '</div>' : '') +
@@ -3014,7 +3037,7 @@ function showIndustryNow(code) {
     { label: '네이버 뉴스', href: searchHref('NAVER_NEWS', q) },
     { label: 'Google 뉴스', href: searchHref('GOOGLE_NEWS', q) },
     { label: 'DART 공시', href: 'https://dart.fss.or.kr/' }
-  ]);
+  ], true);
   h += '</div>';
   /* v12.267: 오늘의 기사·용어 풀이·근거 표시는 산업 상세 맨 아래(접기 구역 밖)에 둠 */
   h += '<div class="fx-out"><div class="news-box no-print" data-news="1"></div>%%GLOSS%%';
@@ -3600,16 +3623,16 @@ function showJob(code) {
   h += '<div class="detail-head"><div><span class="code">' + esc(job.code) + '</span><h2 style="display:inline">' + esc(job.name) + '</h2>' +
     '<div class="tags"><span class="tag">' + esc(g ? g.name : job.group) + '</span>' + '<span class="tag strong" title="신입 진입 유형">' + esc(entryTypeOf(job).label) + '</span>' + '</div></div>' +
     '<div class="btn-row no-print" style="margin-top:0">' + starButton('JOB', job.code, job.name) + '<button type="button" class="btn sm" onclick="startPlan({j:\'' + esc(job.code) + '\'})">이 직무로 진로 결정 →</button></div></div>';
-  h += '<p class="lead">' + esc(job.description || '') + '</p>';
+  h += '<div class="ov-box"><p class="lead">' + esc(job.description || '') + '</p>';
   h += provBadge(job.code || code);
-  h += '<p class="muted small">신입 진입 유형 · ' + esc(entryTypeText(job, prep)) + '</p>';
+  h += '<p class="muted small">신입 진입 유형 · ' + esc(entryTypeText(job, prep)) + '</p></div>';
   h += '<div class="quick">' +
     '<div><b>채용공고 검색어</b><span>' + esc(joinOr(job.marketSearchTerms || job.marketJobNames, '채용공고 확인', 5)) + '</span> <a class="small" href="' + esc(searchHref('GOOGLE', first(job.marketSearchTerms || job.marketJobNames || [job.name], 3).join(' ') + ' 채용공고')) + '" target="_blank" rel="noopener noreferrer">전체 검색 (새 창)</a></div>' +
     '<div><b>' + (job.workProcess ? '업무 흐름' : '주요 결과물') + '</b><span>' + esc(job.workProcess || joinOr(job.outputs, '채용공고 확인', 4)) + '</span></div>' +
     '<div><b>핵심 역량</b><span>' + esc(first(job.skills, 2).concat(first(job.abilities, 2)).join(' · ') || '자료 없음') + '</span></div>' +
     '<div><b>주요 도구</b><span>' + esc(joinOr(job.tools, '공고별 확인', 4)) + '</span></div></div>';
   h += '<div id="aiRoleBox" data-job="' + esc(code) + '"></div>'; setTimeout(function () { fillAiRole(code); }, 0);
-  h += jobTaskBlock(job, 0);
+  h += '<details class="more task-fold"><summary>주요 업무 · ' + ((!splitList(job.entryTasks).length || sameList(job.majorTasks, job.entryTasks)) ? '주요 결과물' : '신입이 먼저 맡는 일') + '</summary><div class="in">' + jobTaskBlock(job, 0) + '</div></details>';
   h += level3Html(job);
   h += '<h3>필요한 지식·기술·태도 <span class="muted small">(NCS KSA)</span></h3>' +
     '<div class="grid g3"><div class="ask" style="margin:0"><b>지식 · 알아야 할 것</b>' + tagList(job.knowledge) + '</div>' +
@@ -3661,7 +3684,7 @@ function showJob(code) {
     { label: '전체 검색', href: searchHref('GOOGLE', q) }
   ].concat(jobSiteLinks(q)).concat([
     { label: '고용24', href: siteSearch('work24.go.kr', q) }
-  ]));
+  ]), true);
   h += '<div class="fx-out">%%GLOSS%%</div>'; /* v12.270: 용어 풀이는 직무 상세 맨 아래 */
   h += '</div>';
   box.innerHTML = glossInject(h);
