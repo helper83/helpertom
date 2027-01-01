@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.277 (2027-01-02): 산업 첫 카드를 설명·대표 세부시장·앞뒤 산업 연결로 정리, 분류 표시 3개 삭제, 찜하기를 안내 문구 위로 이동. sw.js v168 -->
 <!-- v12.276 (2027-01-02): 산업 개요 구역도 접힌 상태로 시작, 산업 화면의 찜하기·진로 결정 버튼 한 줄 배치. sw.js v167 -->
 <!-- v12.275 (2027-01-02): 산업·직무 상자 테두리 통일, 최신 이슈·채용공고·주요 업무 접기, 전망은 2026년 이후 내용, 앞·뒤 산업 용어 간소화. sw.js v166 -->
 <!-- v12.274 (2027-01-02): 산업 설명·전망을 앞뒤 산업 안내 뒤의 접기 상자로 이동. sw.js v165 -->
@@ -2910,14 +2911,15 @@ function showIndustryNow(code) {
       '<div class="industry-intro-title"><span class="code">' + esc(ind.code || code) + '</span><h2>' + esc(ind.name || '') + '</h2></div>' +
       '<p class="industry-intro-desc">' + esc(fixJosa(ind.description) || ((ind.name || '이 산업') + '의 주요 시장·제품·기업·채용직무를 살펴보는 산업 영역입니다.')) + '</p>' +
     '</div>' +
-    '<div class="btn-row no-print" style="margin-top:0">' + starButton('INDUSTRY', ind.code || code, ind.name || code) + '<button type="button" class="btn sm" onclick="startPlan({i:\'' + esc(ind.code || code) + '\'})">이 산업으로 진로 결정 →</button></div>' +
-    '</div>' +
-    '<div class="industry-intro-meta">' +
-      (groupMeta ? '<span class="tag">' + esc(groupMeta.name) + '</span>' : '') +
-      (ind.valueChain ? '<span class="tag" title="원료→부품→완제품→판매로 이어지는 산업 흐름(가치사슬)에서의 위치">산업 속 위치 : ' + esc(cleanTerms(ind.valueChain)) + '</span>' : '') +
-      (ind.entryLevel ? '<span class="tag" title="이 산업에 신입이 들어가기 쉬운 정도">신입 진입 용이성 : ' + esc(easeLabel(ind.entryLevel)) + '</span>' : '') +
     '</div>' +
     (splitList(ind.subIndustries).length ? '<div style="margin-top:12px"><b class="small">대표 세부시장</b>' + tagList(first(ind.subIndustries, 6)) + '</div>' : '') +
+    '<div style="margin-top:14px"><b class="small">앞뒤 산업 연결</b></div>' +
+    '<div class="three">' +
+    '<div><b>앞(원료·부품 공급)</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
+    '<div><b>뒤(제품 사용)</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div>' +
+    '<div><b>융합(함께 변화)</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div></div>' +
+    '<p class="muted small" style="margin-top:8px">앞·뒤 산업도 같은 직무를 뽑습니다. 지원 범위를 넓혀 보세요.</p>' +
+    '<div class="btn-row no-print" style="margin-top:12px">' + starButton('INDUSTRY', ind.code || code, ind.name || code) + '<button type="button" class="btn sm" onclick="startPlan({i:\'' + esc(ind.code || code) + '\'})">이 산업으로 진로 결정 →</button></div>' +
     '<p class="industry-intro-help">☆ 찜 하기를 누르면 <b>진로 결정 → 내가 찜한 관심목록</b>에 바로 표시되고, 진로 결정의 목표 산업 선택 목록에서도 ★ 찜한 항목으로 우선 노출됩니다.</p>' +
   '</div>';
 
@@ -2933,12 +2935,7 @@ function showIndustryNow(code) {
   const drivers = String(ind.growthDrivers || '').split(/\s*\/\s*/).filter(Boolean);
   const risks = String(ind.risks || '').split(/\s*\/\s*/).filter(Boolean);
   h += provBadge(ind.code);
-  h += '<h3>산업 개요와 앞뒤 산업 연결</h3>' +
-    '<div class="three">' +
-    '<div><b>앞(원료·부품 공급)</b>' + tagList(ind.backwardIndustries, '연결 정보 없음') + '</div>' +
-    '<div><b>뒤(제품 사용)</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div>' +
-    '<div><b>융합(함께 변화)</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div></div>' +
-    '<p class="muted small">앞·뒤 산업도 같은 직무를 뽑습니다. 지원 범위를 넓혀 보세요.</p>';
+  h += '<h3>산업 전망·준비 정보</h3>';
 
   /* v12.274: 전망 설명·출처·성장동력·리스크는 앞뒤 산업 안내 뒤의 접기 상자로 */
   const about = 
