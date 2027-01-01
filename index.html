@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.270 (2027-01-01): 직무 화면의 용어 풀이를 맨 아래로 이동. sw.js v161 -->
 <!-- v12.269 (2027-01-01): 산업 상세는 모든 구역을 접은 상태로 시작. sw.js v160 -->
 <!-- v12.268 (2027-01-01): 산업 화면의 대표기업·기관 10곳을 최신 산업 이슈 바로 위로 이동. sw.js v159 -->
 <!-- v12.267 (2027-01-01): 산업 화면의 오늘의 기사·용어 풀이·근거 표시를 맨 아래로 이동. sw.js v158 -->
@@ -3588,7 +3589,7 @@ function showJob(code) {
   h += '<div class="detail-head"><div><span class="code">' + esc(job.code) + '</span><h2 style="display:inline">' + esc(job.name) + '</h2>' +
     '<div class="tags"><span class="tag">' + esc(g ? g.name : job.group) + '</span>' + '<span class="tag strong" title="신입 진입 유형">' + esc(entryTypeOf(job).label) + '</span>' + '</div></div>' +
     '<div class="btn-row no-print" style="margin-top:0">' + starButton('JOB', job.code, job.name) + '<button type="button" class="btn sm" onclick="startPlan({j:\'' + esc(job.code) + '\'})">이 직무로 진로 결정 →</button></div></div>';
-  h += '<p class="lead">' + esc(job.description || '') + '</p>%%GLOSS%%';
+  h += '<p class="lead">' + esc(job.description || '') + '</p>';
   h += provBadge(job.code || code);
   h += '<p class="muted small">신입 진입 유형 · ' + esc(entryTypeText(job, prep)) + '</p>';
   h += '<div class="quick">' +
@@ -3650,6 +3651,7 @@ function showJob(code) {
   ].concat(jobSiteLinks(q)).concat([
     { label: '고용24', href: siteSearch('work24.go.kr', q) }
   ]));
+  h += '<div class="fx-out">%%GLOSS%%</div>'; /* v12.270: 용어 풀이는 직무 상세 맨 아래 */
   h += '</div>';
   box.innerHTML = glossInject(h);
   h += sourceLinksHtml(job);
