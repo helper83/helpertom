@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.282 (2027-01-02): 펼치기·접기 글자를 큰 삼각형(▼▲)으로. sw.js v173 -->
 <!-- v12.281 (2027-01-02): 대표기업을 열면 소개가 바로 보임, 앞→본→뒤 산업 화살표 연결. sw.js v172 -->
 <!-- v12.280 (2027-01-02): 기업·기관 소개 오류 4건 수정, 주소 확인 23곳 ‘재확인 필요’ 표시 정리·사실 보강. sw.js v171 -->
 <!-- v12.279 (2027-01-02): 대표기업·기관을 취업 준비 정보 앞으로 이동, ‘이 회사를 고른 이유’를 ‘기업·기관 소개’로 바꾸고 소개 문장 549건 정리. sw.js v170 -->
@@ -1072,6 +1073,10 @@ body{background:var(--bg)!important}
 #roadmapPage .btn,#roadmapPage .tag{border-color:#8497AE}
 #roadmapPage table.kv th,#roadmapPage table.kv td,#roadmapPage .tbl-wrap th,#roadmapPage .tbl-wrap td{border-color:#A9B7C9}
 
+/* v12.282: 펼치기·접기 글자 대신 큰 ▼ (열리면 ▲) */
+details.more>summary::after,details.more[open]>summary::after,.news-fold>summary::after,.news-fold[open]>summary::after,.fx>summary::after,.learn>details.fx-learn>summary::after,.fx-co>summary::after,#appInfo details.more>summary::after{content:'▼';content:'▼' / '';font-size:18px!important;line-height:1;font-weight:400;color:var(--primary-ink,#1E5C8F);flex:none;margin-left:auto;padding-left:8px;transition:none;transform:none}
+details.more[open]>summary::after,.news-fold[open]>summary::after,.fx[open]>summary::after,.learn>details.fx-learn[open]>summary::after,.fx-co[open]>summary::after,#appInfo details.more[open]>summary::after{content:'▲';content:'▲' / '';transform:none}
+details.more>summary,.news-fold>summary{align-items:center}
 </style>
 
 <style id="majorStyle">
