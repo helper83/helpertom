@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.272 (2027-01-01): 접힌 대표기업·세부직무 제목에 이름 3개 미리보기. sw.js v163 -->
 <!-- v12.271 (2027-01-01): 산업·직무 화면은 개요만 처음부터 보이고 나머지는 접힌 상태. sw.js v162 -->
 <!-- v12.270 (2027-01-01): 직무 화면의 용어 풀이를 맨 아래로 이동. sw.js v161 -->
 <!-- v12.269 (2027-01-01): 산업 상세는 모든 구역을 접은 상태로 시작. sw.js v160 -->
@@ -829,6 +830,8 @@ footer .btn{font-size:13px}
 .fx>summary h3{margin:0!important;font-size:16px;line-height:1.4;flex:1;min-width:0}
 .fx>summary:focus-visible{outline:2px solid var(--primary,#1E7BC4);outline-offset:2px;border-radius:6px}
 .fx>.fx-body{padding:0 0 14px}
+.fx-peek{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--ink-sub,#5B6675)}
+.fx[open] .fx-peek{display:none}
 .fx-tools{display:flex;gap:8px;margin:10px 0 4px}
 @media screen{.detail:not(.fx-why) .co-item[data-fx]>.company-intro:not(.on){display:none}}
 .fx-tools button{min-height:44px;padding:0 14px;border:1.5px solid var(--line-blue,#C9DCEE);background:var(--surface,#fff);border-radius:var(--r-md,10px);font:inherit;font-size:14px;font-weight:700;color:var(--primary-ink,#1E5C8F);cursor:pointer}
@@ -8467,6 +8470,20 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
 /* v12.150 AS-14: 산업·공공·직무 상세를 h3 구역별로 접기(첫 구역만 열림), 안내 박스(.learn)는 한 줄 요약만 보이게. 인쇄 시 모두 펼침 */
 (function () {
   var BOXES = ['industryDetail', 'publicDetail', 'jobDetail'], PRE = null, uid = 0;
+  /* v12.272: 접힌 대표기업·세부직무 제목 아래에 이름 3개를 미리 보여 줌 */
+  function peek(d) {
+    d.querySelectorAll(':scope > details.fx').forEach(function (x) {
+      var h = x.querySelector(':scope > summary > h3'); if (!h || !/^(대표기업|세부직무)/.test(h.textContent)) return;
+      var names = Array.prototype.map.call(x.querySelectorAll('.co-item .nm, table.tbl tbody td:first-child > b'), function (e) {
+        var c = e.cloneNode(true); var code = c.querySelector('.code'); if (code) code.remove(); return c.textContent.trim();
+      }).filter(Boolean);
+      if (!names.length) return;
+      var p = document.createElement('span'); p.className = 'fx-peek';
+      p.textContent = names.slice(0, 3).join(' · ') + (names.length > 3 ? ' 외 ' + (names.length - 3) + '곳' : '');
+      if (/^세부직무/.test(h.textContent)) p.textContent = p.textContent.replace(/곳$/, '개');
+      h.appendChild(p);
+    });
+  }
   function foldDetail(box) {
     var d = box.querySelector(':scope > .detail'); if (!d || d.getAttribute('data-fx')) return;
     var kids = Array.prototype.slice.call(d.children), first = kids.filter(function (e) { return e.tagName === 'H3'; })[0];
@@ -8479,6 +8496,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
         var body = document.createElement('div'); body.className = 'fx-body'; cur.appendChild(body); cur._b = body;
       } else if (cur && !e.classList.contains('fx-out')) { cur._b.appendChild(e); }
     });
+    peek(d);
     if (n < 2) return;
     var t = document.createElement('div'); t.className = 'fx-tools no-print';
     t.innerHTML = '<button type="button" data-fx-all="1">모두 펼치기</button><button type="button" data-fx-all="0">모두 접기</button>';
