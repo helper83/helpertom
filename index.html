@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.268 (2027-01-01): 산업 화면의 대표기업·기관 10곳을 최신 산업 이슈 바로 위로 이동. sw.js v159 -->
 <!-- v12.267 (2027-01-01): 산업 화면의 오늘의 기사·용어 풀이·근거 표시를 맨 아래로 이동. sw.js v158 -->
 <!-- v12.266 (2027-01-01): 산업 화면의 오늘의 기사·용어 풀이·근거 표시를 대표기업 목록 아래로 이동, 모두 펼치기에서 이 회사를 고른 이유 표시, 오늘의 기사에 펼치기·접기 표시 추가. sw.js v157 -->
 <!-- v12.265 (2027-01-01): 모두 펼치기에서 근거 표시 읽는 법도 제외. sw.js v156 -->
@@ -2762,7 +2763,7 @@ function companyDetailFacts(c, detailId){
 
   // 1. 실제 회사 채용직무/업무: 가장 먼저
   if(actual.length){
-    facts.push('<div class="company-fact actual-role-detail"><b>실제 채용직무와 주요업무 <span class="map-badge mf">전문대졸 이상 채용 기준</span></b><div class="evidence-subnote">학력요건·업무범위는 채용시기·직무별로 다르니 최신 공고로 확인하세요. 표시 기준은 목록 위 ‘근거 표시 읽는 법’을 참고하세요.</div><div class="actual-role-list">'+
+    facts.push('<div class="company-fact actual-role-detail"><b>실제 채용직무와 주요업무 <span class="map-badge mf">전문대졸 이상 채용 기준</span></b><div class="evidence-subnote">학력요건·업무범위는 채용시기·직무별로 다르니 최신 공고로 확인하세요. 표시 기준은 화면 맨 아래 ‘근거 표시 읽는 법’을 참고하세요.</div><div class="actual-role-list">'+
       actual.map(function(r, roleIdx){
         const recruitLink=(r.sourceUrl || e.externalPostingUrl || e.sourceUrl || '');
         const link=recruitLink?'<a class="actual-source" href="'+esc(recruitLink)+'" target="_blank" rel="noopener noreferrer">채용공고 근거 ↗</a>':'';
@@ -2886,44 +2887,6 @@ function showIndustryNow(code) {
     '<p class="industry-intro-help">☆ 찜 하기를 누르면 <b>진로 결정 → 내가 찜한 관심목록</b>에 바로 표시되고, 진로 결정의 목표 산업 선택 목록에서도 ★ 찜한 항목으로 우선 노출됩니다.</p>' +
   '</div>';
 
-  h += '<h3>대표기업·기관 ' + companies.length + '곳 <span class="muted small">· 매출·수익 규모가 큰 곳</span></h3>';
-  if (companies.length) {
-    h += '<div class="co">' + companies.map(function (c, companyIdx) {
-      const sub = [c.type, c.theme ? '테마 ' + c.theme : '', c.secondaryIndustry ? '연관산업 ' + c.secondaryIndustry : ''].filter(Boolean).join(' · ');
-      const rawJobs = codesIn(c.candidateJobs).length ? codesIn(c.candidateJobs) : relatedCodes.slice(0, 5);
-      const jobs = sortJobsByIndustryRecruitment(ind, rawJobs).slice(0, 5);
-      const exploreReason = c.reason || ((c.type || '대표기업·기관') + ' · ' + (ind.name || '해당 산업') + '의 주요 사업과 연결되는 직무를 탐색해 보세요.');
-      const p = c.profile || {};
-      const el = p.entryAccessibility || '보통';
-      const ecls = el === '높음' ? 'entry-high' : (el === '낮음' ? 'entry-low' : 'entry-mid');
-      const rev=c.recruitEvidence||{}, revcls=rev.level==='A+'?'ev-a-plus':(rev.level==='A'?'ev-a':(rev.level==='B'?'ev-b':(rev.level==='C'?'ev-c':'')));
-      const revLabel=rev.level?('채용근거 '+rev.level+(rev.cCategory?' · '+rev.cCategory:'')):'채용근거 미수록 · 확인 필요';
-      const _pj = planRoleJob(c);
-      return '<div class="co-item"><div class="name-actions"><div class="nm">' + (c.scaleRank ? '<span class="code">'+esc(c.scaleRank)+'</span>' : '') + esc(c.name) + '</div>' + (c.officialUrl ? '<a class="home-link" href="' + esc(c.officialUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(c.name) + ' 홈페이지 새 창에서 열기">홈페이지</a>' : '') + '</div>' +
-        '<div class="company-intro"><b>이 회사를 고른 이유</b><span>' + esc(cleanTerms(fixJosa(exploreReason))) + '</span></div>' +
-        '<div class="sub">' + esc(sub) + '</div>' +
-        '<div class="company-meta"><span class="evidence-badge '+ecls+'">신입 진입 용이성 '+esc(easeLabel(el))+'</span><span class="evidence-badge">'+esc(cleanTerms(p.sourceStatus || '60개 산업·112개 직무 매핑'))+'</span><span class="evidence-badge '+revcls+'" title="'+(rev.level?'채용정보 확인 수준(기업 평가 아님)':'아직 채용근거를 수록하지 않은 기업입니다. 공식 채용채널에서 직접 확인하세요.')+'">'+esc(revLabel)+'</span></div>' +
-        ((((c.actualRecruitRoles&&c.actualRecruitRoles.length)?c.actualRecruitRoles:(c.collegePriorityRoles||[])).length)
-          ? '<div class="actual-role-chips"><div class="actual-role-label">실제 채용직무 · 전문대졸 이상 채용 기준</div><div class="jobs">' +
-            ((c.actualRecruitRoles&&c.actualRecruitRoles.length)?c.actualRecruitRoles:(c.collegePriorityRoles||[])).slice(0,5).map(function(r, roleIdx){
-              const detailId='companyDetail_'+code+'_'+companyIdx;
-              return '<button type="button" class="tag link actual-role" onclick="openCompanyDetail(\''+detailId+'\','+roleIdx+')" title="세부정보에서 '+esc(r.role)+' 실제 채용정보 보기">'+esc(r.role)+'</button>';
-            }).join('') + '</div></div>'
-          : (jobs.length ? '<div class="actual-role-chips unverified"><div class="actual-role-label">탐색용 직무(112개 직무 기준) · 실제 모집직무명은 최신 공고로 확인</div><div class="jobs">' +
-            jobs.map(function (j) { return '<button type="button" class="tag link" onclick="goJob(\'' + j + '\')">' + esc(JOB_BY[j] ? JOB_BY[j].name : j) + '</button>'; }).join('') + '</div></div>' : '')) +
-        companyDetailFacts(c, 'companyDetail_'+code+'_'+companyIdx) +
-        '<div class="action-links">' +
-          (c.officialUrl ? '<a class="action-link" href="' + esc(c.officialUrl) + '" target="_blank" rel="noopener noreferrer">홈페이지</a>' : '<a class="action-link" href="'+companySearchUrl(c.name,'official')+'" target="_blank" rel="noopener noreferrer" title="공식 홈페이지 주소가 수록되지 않아 검색으로 연결합니다">홈페이지 찾기</a>') +
-          (c.recruitUrl ? '<a class="action-link primary-action" href="' + esc(c.recruitUrl) + '" target="_blank" rel="noopener noreferrer">채용공고 검색</a>' : '<a class="action-link primary-action" href="'+companySearchUrl(c.name,'recruit')+'" target="_blank" rel="noopener noreferrer">채용공고 검색</a>') +
-          '<button type="button" class="action-link" onclick="startPlan({i:\'' + code + '\',j:\'' + _pj + '\'})" title="이 산업' + (_pj ? '과 이 회사의 대표 직무' : '') + '를 목표로 진로 결정에 반영">진로 결정에 반영</button>' +
-        '</div>' +
-        '</div>';
-    }).join('') + '</div>';
-
-  } else {
-    h += '<p class="muted small">수록된 대표기업이 없습니다. 산업명으로 채용공고를 검색해 보세요.</p>';
-  }
-
   const assocList = ind.relatedAssociations || [];
   if (assocList.length) {
     h += '<h3>관련 협회·단체</h3><div class="action-links">' + assocList.map(function (a) {
@@ -2994,11 +2957,52 @@ function showIndustryNow(code) {
   h += '</div></details>';
   h += marketDetailsIndustry(ind);
   const q = [ind.name, first(ind.searchKeywords, 2).join(' '), '산업 동향 전망', new Date().getFullYear()].join(' ');
+  /* v12.268: 대표기업·기관은 ‘최신 산업 이슈’ 바로 위에 둠 */
+  h += '<h3>대표기업·기관 ' + companies.length + '곳 <span class="muted small">· 매출·수익 규모가 큰 곳</span></h3>';
+  if (companies.length) {
+    h += '<div class="co">' + companies.map(function (c, companyIdx) {
+      const sub = [c.type, c.theme ? '테마 ' + c.theme : '', c.secondaryIndustry ? '연관산업 ' + c.secondaryIndustry : ''].filter(Boolean).join(' · ');
+      const rawJobs = codesIn(c.candidateJobs).length ? codesIn(c.candidateJobs) : relatedCodes.slice(0, 5);
+      const jobs = sortJobsByIndustryRecruitment(ind, rawJobs).slice(0, 5);
+      const exploreReason = c.reason || ((c.type || '대표기업·기관') + ' · ' + (ind.name || '해당 산업') + '의 주요 사업과 연결되는 직무를 탐색해 보세요.');
+      const p = c.profile || {};
+      const el = p.entryAccessibility || '보통';
+      const ecls = el === '높음' ? 'entry-high' : (el === '낮음' ? 'entry-low' : 'entry-mid');
+      const rev=c.recruitEvidence||{}, revcls=rev.level==='A+'?'ev-a-plus':(rev.level==='A'?'ev-a':(rev.level==='B'?'ev-b':(rev.level==='C'?'ev-c':'')));
+      const revLabel=rev.level?('채용근거 '+rev.level+(rev.cCategory?' · '+rev.cCategory:'')):'채용근거 미수록 · 확인 필요';
+      const _pj = planRoleJob(c);
+      return '<div class="co-item"><div class="name-actions"><div class="nm">' + (c.scaleRank ? '<span class="code">'+esc(c.scaleRank)+'</span>' : '') + esc(c.name) + '</div>' + (c.officialUrl ? '<a class="home-link" href="' + esc(c.officialUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(c.name) + ' 홈페이지 새 창에서 열기">홈페이지</a>' : '') + '</div>' +
+        '<div class="company-intro"><b>이 회사를 고른 이유</b><span>' + esc(cleanTerms(fixJosa(exploreReason))) + '</span></div>' +
+        '<div class="sub">' + esc(sub) + '</div>' +
+        '<div class="company-meta"><span class="evidence-badge '+ecls+'">신입 진입 용이성 '+esc(easeLabel(el))+'</span><span class="evidence-badge">'+esc(cleanTerms(p.sourceStatus || '60개 산업·112개 직무 매핑'))+'</span><span class="evidence-badge '+revcls+'" title="'+(rev.level?'채용정보 확인 수준(기업 평가 아님)':'아직 채용근거를 수록하지 않은 기업입니다. 공식 채용채널에서 직접 확인하세요.')+'">'+esc(revLabel)+'</span></div>' +
+        ((((c.actualRecruitRoles&&c.actualRecruitRoles.length)?c.actualRecruitRoles:(c.collegePriorityRoles||[])).length)
+          ? '<div class="actual-role-chips"><div class="actual-role-label">실제 채용직무 · 전문대졸 이상 채용 기준</div><div class="jobs">' +
+            ((c.actualRecruitRoles&&c.actualRecruitRoles.length)?c.actualRecruitRoles:(c.collegePriorityRoles||[])).slice(0,5).map(function(r, roleIdx){
+              const detailId='companyDetail_'+code+'_'+companyIdx;
+              return '<button type="button" class="tag link actual-role" onclick="openCompanyDetail(\''+detailId+'\','+roleIdx+')" title="세부정보에서 '+esc(r.role)+' 실제 채용정보 보기">'+esc(r.role)+'</button>';
+            }).join('') + '</div></div>'
+          : (jobs.length ? '<div class="actual-role-chips unverified"><div class="actual-role-label">탐색용 직무(112개 직무 기준) · 실제 모집직무명은 최신 공고로 확인</div><div class="jobs">' +
+            jobs.map(function (j) { return '<button type="button" class="tag link" onclick="goJob(\'' + j + '\')">' + esc(JOB_BY[j] ? JOB_BY[j].name : j) + '</button>'; }).join('') + '</div></div>' : '')) +
+        companyDetailFacts(c, 'companyDetail_'+code+'_'+companyIdx) +
+        '<div class="action-links">' +
+          (c.officialUrl ? '<a class="action-link" href="' + esc(c.officialUrl) + '" target="_blank" rel="noopener noreferrer">홈페이지</a>' : '<a class="action-link" href="'+companySearchUrl(c.name,'official')+'" target="_blank" rel="noopener noreferrer" title="공식 홈페이지 주소가 수록되지 않아 검색으로 연결합니다">홈페이지 찾기</a>') +
+          (c.recruitUrl ? '<a class="action-link primary-action" href="' + esc(c.recruitUrl) + '" target="_blank" rel="noopener noreferrer">채용공고 검색</a>' : '<a class="action-link primary-action" href="'+companySearchUrl(c.name,'recruit')+'" target="_blank" rel="noopener noreferrer">채용공고 검색</a>') +
+          '<button type="button" class="action-link" onclick="startPlan({i:\'' + code + '\',j:\'' + _pj + '\'})" title="이 산업' + (_pj ? '과 이 회사의 대표 직무' : '') + '를 목표로 진로 결정에 반영">진로 결정에 반영</button>' +
+        '</div>' +
+        '</div>';
+    }).join('') + '</div>';
+
+  } else {
+    h += '<p class="muted small">수록된 대표기업이 없습니다. 산업명으로 채용공고를 검색해 보세요.</p>';
+  }
+
+  h += '<div class="fx-out">';
   h += renderLiveSearch('최신 산업 이슈 찾아보기', '산업명과 핵심 키워드로 최근 뉴스를 검색합니다.', q, [
     { label: '네이버 뉴스', href: searchHref('NAVER_NEWS', q) },
     { label: 'Google 뉴스', href: searchHref('GOOGLE_NEWS', q) },
     { label: 'DART 공시', href: 'https://dart.fss.or.kr/' }
   ]);
+  h += '</div>';
   /* v12.267: 오늘의 기사·용어 풀이·근거 표시는 산업 상세 맨 아래(접기 구역 밖)에 둠 */
   h += '<div class="fx-out"><div class="news-box no-print" data-news="1"></div>%%GLOSS%%';
   h += '<details class="more evidence-legend"><summary>근거 표시 읽는 법</summary><div class="in small">' +
@@ -8466,7 +8470,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     var cur = null, n = 0, anchor = first;
     kids.slice(kids.indexOf(first)).forEach(function (e) {
       if (e.tagName === 'H3') {
-        cur = document.createElement('details'); cur.className = 'fx'; if (n === 0) cur.open = true; n++;
+        cur = document.createElement('details'); cur.className = 'fx'; if (n === 0 || /^대표기업/.test(e.textContent)) cur.open = true; n++;
         var sm = document.createElement('summary'); d.insertBefore(cur, e); sm.appendChild(e); cur.appendChild(sm);
         var body = document.createElement('div'); body.className = 'fx-body'; cur.appendChild(body); cur._b = body;
       } else if (cur && !e.classList.contains('fx-out')) { cur._b.appendChild(e); }
