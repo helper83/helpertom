@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.288 (2027-01-02): 둥근 버튼·안쪽 더 보기 상자 축소. sw.js v179 -->
 <!-- v12.287 (2027-01-02): 진단 동의 요약·접기, 작은 링크 확대, 휴대폰 상단 줄 접힘. sw.js v178 -->
 <!-- v12.286 (2027-01-02): 요정 말풍선 자동 표시 중지·버튼 축소, 직무 모두 펼치기 위치, '위 메뉴로'. sw.js v177 -->
 <!-- v12.285 (2027-01-02): 상자 모양·바탕·둥글기 통일. sw.js v176 -->
@@ -1100,6 +1101,11 @@ select,textarea,input[type=number],input[type=search],input[type=text]{border:1p
 button.inline-job,a.actual-source,#industryDetail a:not([class]),#publicDetail a:not([class]),#jobDetail a:not([class]){padding-top:4px;padding-bottom:4px;min-height:24px}
 button.inline-job{line-height:18px}
 #siteHeader.slim::before{content:'';position:absolute;left:0;right:0;top:var(--hr);height:env(safe-area-inset-top,0px);background:var(--surface);z-index:5}
+/* v12.288: 누르는 둥근 버튼을 전공 태그 크기(약 30px)로 줄여 공간 절약 (WCAG 24px 이상 유지) */
+body button.tag.link,body a.tag.link,body .action-links .action-link,body .name-actions .home-link{min-height:30px!important;height:auto!important;padding:3px 10px!important;font-size:13px!important;line-height:1.5!important}
+body .action-links .action-link,body .name-actions .home-link{display:inline-flex;align-items:center;justify-content:center}
+body .tags,body .action-links{gap:6px}
+body #industryPage .detail details details>summary,body #publicPage .detail details details>summary,body #jobPage .detail details details>summary{min-height:36px!important;padding-top:4px!important;padding-bottom:4px!important;font-size:14px!important}
 </style>
 
 <style id="majorStyle">
