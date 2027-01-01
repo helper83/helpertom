@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.265 (2027-01-01): 모두 펼치기에서 근거 표시 읽는 법도 제외. sw.js v156 -->
 <!-- v12.264 (2027-01-01): 모두 펼치기에서 오늘의 기사도 제외. sw.js v155 -->
 <!-- v12.263 (2027-01-01): 모두 펼치기에서 용어 풀이와 기업 상세는 제외(화면 길이 조절). 모두 접기는 전부 닫음. sw.js v154 -->
 <!-- v12.262 (2027-01-01): 산업·공공기관·직무 상세의 모두 펼치기/접기가 구역 안쪽의 상세 보기·더 보기·용어 풀이까지 함께 여닫도록 수정. sw.js v153 -->
@@ -2883,7 +2884,7 @@ function showIndustryNow(code) {
   h += '<div class="news-box no-print" data-news="1"></div>';
   h += '%%GLOSS%%';
   h += '<h3>대표기업·기관 ' + companies.length + '곳 <span class="muted small">· 매출·수익 규모가 큰 곳</span></h3>';
-  h += '<details class="more"><summary>근거 표시 읽는 법</summary><div class="in small">' +
+  h += '<details class="more evidence-legend"><summary>근거 표시 읽는 법</summary><div class="in small">' +
     '<p><b>채용근거 A+~C</b> · 기업 평가가 아니라 채용정보를 어디까지 확인했는지의 수준입니다(A+ 최근 신입 공고 확인 → C 공식 채널만 확인). <b>채용근거 미수록</b>은 아직 앱에 근거가 없다는 뜻입니다.</p>' +
     '<p><b>회사 실제 직무명</b> · 채용공고·공식 직무소개에서 확인한 이름입니다. <b>대표직무</b>는 직접 확인이 부족해 채용·직무자료로 정리한 이름이고, <b>탐색용 직무</b>은 112개 직무 기준으로 연결한 참고 분류입니다.</p>' +
     '<p><b>직무명 확인 표시</b> · <b>✔ 채용공고 확인완료</b>: 실제 채용공고(회사 공식 채용 또는 채용 사이트)에서 이 직무명을 확인했어요. <b>△ 채용공고 확인필요</b>: 회사가 이 분야를 채용하는 것은 확인했지만 정확한 직무명은 공고로 확인해야 해요. <b>? 채용공고 확인필요</b>: 자료를 바탕으로 정리한 대표 직무명이라 실제 공고와 다를 수 있어요.</p>' +
@@ -8467,7 +8468,7 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
     if (n < 2) return;
     var t = document.createElement('div'); t.className = 'fx-tools no-print';
     t.innerHTML = '<button type="button" data-fx-all="1">모두 펼치기</button><button type="button" data-fx-all="0">모두 접기</button>';
-    t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more,.news-fold')) return; x.open = on; }); });
+    t.addEventListener('click', function (ev) { var b = ev.target.closest('[data-fx-all]'); if (!b) return; var on = b.getAttribute('data-fx-all') === '1'; d.querySelectorAll('details').forEach(function (x) { if (on && x.matches('.gloss,.fx-co,.company-more,.news-fold,.evidence-legend')) return; x.open = on; }); });
     d.insertBefore(t, d.querySelector(':scope > details.fx'));
   }
   function foldLearn() {
