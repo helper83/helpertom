@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.273 (2027-01-02): 산업 화면의 이해 질문·취업 준비 포인트를 접힌 상태로 시작. sw.js v164 -->
 <!-- v12.272 (2027-01-01): 접힌 대표기업·세부직무 제목에 이름 3개 미리보기. sw.js v163 -->
 <!-- v12.271 (2027-01-01): 산업·직무 화면은 개요만 처음부터 보이고 나머지는 접힌 상태. sw.js v162 -->
 <!-- v12.270 (2027-01-01): 직무 화면의 용어 풀이를 맨 아래로 이동. sw.js v161 -->
@@ -2917,19 +2918,19 @@ function showIndustryNow(code) {
       (risks.length ? '<div><b>리스크</b>' + listHtml(risks) + '</div>' : '') + '</div>' : '') +
     '<p class="muted small">앞(원료·부품 공급)·뒤(제품 사용) 산업 연결은 취업 탐색용 분류입니다. 연결 산업의 기업도 같은 직무를 채용하므로 지원 범위를 넓힐 때 활용하세요.</p>';
 
-  h += '<div class="ask"><b>이 산업을 이해하는 질문</b><ul class="list">' +
+  h += '<details class="more"><summary>이 산업을 이해하는 질문</summary><div class="in"><ul class="list">' +
     '<li>' + esc(joinOr(ind.productsServices, '대표 제품·서비스', 3)) + ' 중 내가 관심 있는 세부시장은 어디인가?</li>' +
     (splitList(ind.customers).length
       ? '<li>' + esc(josa(joinOr(ind.customers, '핵심 고객', 3), '은')) + ' 무엇을 기준으로 구매·선택하는가?</li>'
       : '<li>이 산업의 핵심 고객은 기업(B2B)·소비자(B2C)·정부(B2G) 중 누구이며, 무엇을 기준으로 구매·선택하는가?</li>') +
     (splitList(ind.forwardIndustries).length ? '<li>' + esc(josa(joinOr(ind.forwardIndustries, '수요 산업', 3), '의')).replace(/의\(\S+\)$/, '의') + ' 수요 변화가 이 산업에 어떤 영향을 주는가?</li>' : '') +
     '<li>원료부터 판매까지 이어지는 산업 흐름(가치사슬) 중 어느 단계에서 일하고 싶은가? (기획·R&D·생산·영업·지원)</li>' +
-    '<li>이 산업의 변화가 내 목표 직무의 업무를 어떻게 바꾸는가?</li></ul></div>';
-  h += '<div class="ask"><b>취업 준비 포인트</b><ul class="list">' +
+    '<li>이 산업의 변화가 내 목표 직무의 업무를 어떻게 바꾸는가?</li></ul></div></details>';
+  h += '<details class="more"><summary>취업 준비 포인트</summary><div class="in"><ul class="list">' +
     ('<li>산업 전체보다 세부시장 1~2개를 먼저 정하고 시장·고객·경쟁사를 비교하세요.</li>' +
         '<li>대표기업 3곳의 사업보고서(DART)·홈페이지·채용공고를 비교해 공통 직무와 요구역량을 찾으세요.</li>' +
         '<li>산업 이슈는 외우지 말고 “그래서 목표 직무의 일이 어떻게 달라지나”까지 연결하세요.</li>') +
-    '</ul></div>';
+    '</ul></div></details>';
 
   /* v12.212: 직무 변동(신설 직무 포함)이 산업 탭에도 보이도록, 산업×직무 연결 점수(2 이상)를 직무 목록으로 제공 */
   (function () {
