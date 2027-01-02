@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.291 (2027-01-02): 휴대폰 화면 여백 축소, 음영색 통일. sw.js v182 -->
 <!-- v12.290 (2027-01-02): 산업 화면 연결 직무를 작은 둥근 버튼으로. sw.js v181 -->
 <!-- v12.289 (2027-01-02): 기업·기관명 옆 홈페이지 버튼 한 줄. sw.js v180 -->
 <!-- v12.288 (2027-01-02): 둥근 버튼·안쪽 더 보기 상자 축소. sw.js v179 -->
@@ -8829,6 +8830,29 @@ if(document.readyState!=='loading')try{build()}catch(e){}else document.addEventL
 .fxm-shine{position:relative;overflow:hidden}
 .fxm-shine>.fxm-ray{position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;opacity:0;background:linear-gradient(100deg,transparent,rgba(255,224,140,.55),transparent)}
 @media print{.fxm-confetti,.fxm-lines,.fxm-ray{display:none!important}}
+/* v12.291: 휴대폰 화면 여백 줄이기 (글자 크기와 44px 주요 버튼은 유지) */
+@media screen and (max-width:640px){
+  body #siteHeader .head-row{min-height:48px;padding-top:4px;padding-bottom:0}
+  body #siteHeader nav.route{margin-top:2px}
+  body #siteHeader nav.route .stop{min-height:48px;padding-bottom:2px}
+  body #siteHeader nav.route .stop .meta{min-height:0}
+  body .page .card{padding:10px}
+  body .page .step{margin-top:8px}
+  body .page .grid.g3{gap:6px}
+  body .page button.pick{padding:8px 12px;gap:2px}
+  body .page button.pick .c{padding-top:0}
+  body .page .card>.page-head:first-child{margin:-10px -10px 10px!important;padding:10px 12px!important}
+  body .hlist .hrow{padding-top:7px;padding-bottom:7px}
+  body .int-grid{gap:6px}
+  body .int-grid>div{padding:7px 10px}
+  body .page .page-head,body .page .sub-tabs{margin-bottom:8px}
+}
+/* v12.291: 음영 통일 — 회색(안내)·파랑(누르는 것)·초록(확인됨)·주황(주의) 네 가지, 그림자·그라데이션 정리 */
+body .recruit-evidence,body .role-verify-note,body .actual-role-chips,body .actual-role-detail,body .talent-fact,body .live,body .acc.lock,body .tag.strong{background:var(--sunk)!important}
+body button.tag.link,body .tag.actual-role,body a.home-link,body .action-link:not(.primary-action),body .evidence-badge.entry-mid,body .map-badge.mf{background:var(--tint)!important}
+body .warn,body .map-badge.m2,body .duty-check,body .disc-streak,body .zc.zB,body div.zB{background:#FFF6E4!important}
+body .duty-ok,body .map-badge.m1,body .evidence-badge.ev-a-plus,body .zc.zC{background:#EAF8EF!important}
+body .industry-intro-card{background:var(--surface)!important}
 </style>
 <script>
 (function () {
