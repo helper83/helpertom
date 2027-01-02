@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.301 (2027-01-02): 반복되는 안내 문구 삭제(학과 탐색 안내 상자, 산업 연결 아래 문구, 공공기관 묶음 안내). sw.js v192 -->
 <!-- v12.300 (2027-01-02): 디자인 점검 7건 반영. sw.js v191 -->
 <!-- v12.299 (2027-01-02): 앞·뒤 산업 상자 테두리를 본 산업과 통일. sw.js v190 -->
 <!-- v12.298 (2027-01-02): 선택 버튼 색을 진한 남색으로 변경. sw.js v189 -->
@@ -1585,12 +1586,6 @@ body #homeKind button[aria-pressed="false"]{border:1px solid #A9B7C9}
           <p class="muted">내 학과를 입력하면 전공과 연결이 높은 산업과 직무를 5개씩 추천합니다. 마음에 드는 항목은 ☆ 찜 하기로 담고 산업·직무 탐색에서 자세히 확인하세요.</p>
         </div>
       </div>
-      <div class="learn">
-        <strong class="t">학과는 산업·직무를 찾는 출발점 중 하나입니다</strong>
-        <p>학과와 직접 연결된 직무만 있는 것은 아닙니다. 이 앱은 <b>학과 표준분류와 산업·직무별 연관 전공 자료를 연결표로 합산</b>해 참고용으로 추천합니다. 정확한 학과명이 아니어도 되며, 입력 내용은 이 기기 브라우저에만 저장됩니다.</p>
-        <ol class="flow"><li>학과 입력</li><li>연결 산업</li><li>연결 직무</li><li>☆ 찜 하기</li><li>자세히 보기</li></ol>
-        <div class="src">학과 분류 기준: 대학알리미 학과 표준분류 · 추천은 정답이 아닌 참고용입니다</div>
-      </div>
       <div class="search">
         <label class="label" for="majorInput">내 학과(전공)</label>
         <div class="mj-input">
@@ -3002,7 +2997,7 @@ function showIndustryNow(code) {
     '<div class="chain-arrow" aria-hidden="true"></div>' +
     '<div class="chain-box"><b>뒤(제품 사용)</b>' + tagList(ind.forwardIndustries, '연결 정보 없음') + '</div></div>' +
     '<div class="chain-box" style="margin-top:10px"><b>융합(함께 변화)</b>' + tagList(ind.crossIndustries, '연결 정보 없음') + '</div>' +
-    '<p class="muted small" style="margin-top:8px">앞·뒤 산업도 같은 직무를 뽑습니다. 지원 범위를 넓혀 보세요.</p>' +
+    '' +
     '<div class="btn-row no-print" style="margin-top:12px">' + starButton('INDUSTRY', ind.code || code, ind.name || code) + '<button type="button" class="btn sm" onclick="startPlan({i:\'' + esc(ind.code || code) + '\'})">이 산업으로 진로 결정 →</button></div>' +
     '<p class="industry-intro-help">☆ 찜 하기를 누르면 <b>진로 결정 → 내가 찜한 관심목록</b>에 바로 표시되고, 진로 결정의 목표 산업 선택 목록에서도 ★ 찜한 항목으로 우선 노출됩니다.</p>' +
   '</div>';
@@ -3147,7 +3142,7 @@ function setPublicType(type) {
     $('publicSectorNum').textContent = '2';
     $('publicSectorLabel').textContent = '사업분야 고르기 (11개)';
     $('publicInstNum').textContent = '3';
-    $('publicStatus').textContent = '중앙공공기관 ' + list.length + '개를 11개 사업분야로 묶었습니다.';
+    $('publicStatus').textContent = '';
     renderPublicSectors();
   } else {
     $('publicSubtypeStep').classList.remove('hidden');
@@ -5576,7 +5571,7 @@ function majorInit() {
   if (code) { STATE.majorBrowse.a = code.charAt(0); STATE.majorBrowse.b = code.slice(0, 3); }
   majorBrowseRender();
   if (r) majorShow(r, saved.q || '', false);
-  else $('majorResult').innerHTML = '<div class="learn"><b>학과명을 입력하면 추천이 시작됩니다.</b><p class="small" style="margin:6px 0 0">정확한 학과명이 아니어도 됩니다(예: 경영, 컴퓨터, 간호). 학과명이 목록에 없으면 아래 “학과 분류로 둘러보기”에서 가까운 분야를 고르세요.</p></div>';
+  else $('majorResult').innerHTML = '<div class="learn"><b>학과명을 입력하면 추천이 시작됩니다.</b><p class="small" style="margin:6px 0 0">정확한 학과명이 아니어도 됩니다(예: 경영, 컴퓨터, 간호). 학과명이 목록에 없으면 아래 “학과 분류로 둘러보기”에서 가까운 분야를 고르세요. 추천은 참고용이며, 입력 내용은 이 기기 브라우저에만 저장됩니다.</p></div>';
 }
 function majorChip(label, attrs, on) {
   return '<button type="button" class="tag link' + (on ? ' on' : '') + '" ' + attrs + '>' + esc(label) + '</button>';
