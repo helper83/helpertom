@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.297 (2027-01-02): 확인된 공고가 없는 기관은 채용공고 사례 구역을 표시하지 않음. sw.js v188 -->
 <!-- v12.296 (2027-01-02): 선택된 버튼이 흰 글자로 안 보이던 문제 수정(보색 강조). sw.js v187 -->
 <!-- v12.295 (2027-01-02): 공고가 아닌 기관 기능 항목의 안내 페이지 링크를 공고 사례에서 제외. sw.js v186 -->
 <!-- v12.294 (2027-01-02): 기업 2곳 직무·공공기관 6곳 채용공고 추가. 데이터 조각 ver v12.294, sw.js v185 -->
@@ -3406,9 +3407,6 @@ function showPublicNow(pCode) {
         '<div class="muted small">' + esc([JOB_BY[p.code] ? '112개 직무 · ' + JOB_BY[p.code].name : '', p.duties, /^JOB-ALIO/.test(p.status || '') ? '' : p.status].filter(Boolean).join(' · ')) + '</div>' +
         (p.url ? '<a class="small" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>' : '') + '</div>';
     }).join('');
-  }
-  if (!uniqPostings.length) {
-    h += '<h3>확인된 채용공고 사례</h3><p class="muted small">직접 확인한 공고가 아직 없습니다. 위의 채용 버튼에서 기관명으로 검색하세요.</p>';
   }
   h += '<div class="ask"><b>취업 준비 포인트</b><ul class="list">' +
     '<li><b>기관 이해</b> · 기관 홈페이지와 ' + (isCentral ? '주무부처 홈페이지' : '설립 지자체 홈페이지') + '에서 설립목적·주요사업·정책방향·최근 업무계획을 확인하세요.</li>' +
