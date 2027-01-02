@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v12.300 (2027-01-02): 디자인 점검 7건 반영. sw.js v191 -->
 <!-- v12.299 (2027-01-02): 앞·뒤 산업 상자 테두리를 본 산업과 통일. sw.js v190 -->
 <!-- v12.298 (2027-01-02): 선택 버튼 색을 진한 남색으로 변경. sw.js v189 -->
 <!-- v12.297 (2027-01-02): 확인된 공고가 없는 기관은 채용공고 사례 구역을 표시하지 않음. sw.js v188 -->
@@ -1498,6 +1499,12 @@ body .likert input:checked+span *{color:#fff!important}
 /* v12.299: 앞·뒤 산업 상자도 본 산업과 같은 테두리 */
 body .chain>.chain-box{border:2px solid var(--primary-ink)!important}
 </style>
+<style>
+/* v12.300: 디자인 점검 반영 */
+body a.small,body #publicPage p a{display:inline-block;min-height:24px;line-height:24px}
+body #homeKind button[aria-pressed="false"]{border:1px solid #A9B7C9}
+@media (max-width:640px){.brand-long{display:none}body #fxWrap{bottom:calc(10px + env(safe-area-inset-bottom,0px))}body .fx-btn{width:36px!important;height:36px!important;min-width:36px;min-height:36px}body .fx-btn svg{width:28px;height:28px}}
+</style>
 </head>
 <body>
 <div id="loading" class="loading" role="status">데이터를 준비하고 있습니다…</div>
@@ -1506,7 +1513,7 @@ body .chain>.chain-box{border:2px solid var(--primary-ink)!important}
     <div class="brand">
       <img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIwLjI1IiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMzY3OEYyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjM1OEQ4Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9InVybCgjZykiLz48cGF0aCBkPSJNMTkgMTYgVjQ4IE00NSAyOCBWNDggTTE5IDMzIEg0NSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik00NSA4IEw1NiAyMiBMMzQgMjIgWiIgZmlsbD0iI0Y5Q0I1RSIgc3Ryb2tlPSIjMzE3MEVFIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=" alt="" width="36" height="36" aria-hidden="true">
       <div>
-        <div class="brand-name">헬퍼탐(헬퍼손 산업직무 탐색기)</div>
+        <div class="brand-name">헬퍼탐<span class="brand-long">(헬퍼손 산업직무 탐색기)</span></div>
         <div class="brand-sub fb no-print">비전HR컨설팅(<a id="fbLink" href="mailto:hp83@naver.com?subject=%5B%ED%97%AC%ED%8D%BC%ED%83%90%5D%20%EB%AC%B8%EC%9D%98" aria-label="비전HR컨설팅 이메일 hp83@naver.com">hp83@naver.com</a>)</div>
       </div>
     </div>
@@ -1587,7 +1594,7 @@ body .chain>.chain-box{border:2px solid var(--primary-ink)!important}
       <div class="search">
         <label class="label" for="majorInput">내 학과(전공)</label>
         <div class="mj-input">
-          <input id="majorInput" type="search" list="majorList" placeholder="예: 경영학과, 컴퓨터공학과, 간호학과, 시각디자인학과" autocomplete="off" onkeydown="if(event.key==='Enter'){majorSearch();}">
+          <input id="majorInput" type="search" list="majorList" placeholder="예: 경영학과" autocomplete="off" onkeydown="if(event.key==='Enter'){majorSearch();}">
           <button class="btn primary" type="button" onclick="majorSearch()">추천 보기</button>
         </div>
         <datalist id="majorList"></datalist>
@@ -1622,12 +1629,12 @@ body .chain>.chain-box{border:2px solid var(--primary-ink)!important}
       </div>
       <div class="search">
         <label class="label" for="industrySearch">산업·기업 검색</label>
-        <input id="industrySearch" type="search" placeholder="예: 반도체, 이차전지, 이커머스, 제약·바이오, 호텔" autocomplete="off" oninput="searchIndustries(this.value)">
+        <input id="industrySearch" type="search" placeholder="예: 반도체, 제약·바이오" autocomplete="off" oninput="searchIndustries(this.value)">
       </div>
       <div id="industrySearchResults" class="search-results" aria-live="polite"></div>
 
       <div class="step" id="industryGroupStep">
-        <div class="step-title"><span class="num">1</span><span class="js-ind-groups">10</span>개 산업 생태계 고르기 <button class="btn ghost" type="button" id="industryGroupToggle" aria-expanded="true" aria-controls="industryGroupGrid" onclick="toggleIndustryGroupFold()">접기</button></div>
+        <div class="step-title"><span class="num">1</span><span><span class="js-ind-groups">10</span>개 산업 생태계 고르기</span> <button class="btn ghost" type="button" id="industryGroupToggle" aria-expanded="true" aria-controls="industryGroupGrid" onclick="toggleIndustryGroupFold()" aria-label="접기">▲</button></div>
         <div id="industryGroupGrid" class="grid g3"></div>
       </div>
       <div id="industryCrumb" class="crumb hidden"></div>
@@ -1662,7 +1669,7 @@ body .chain>.chain-box{border:2px solid var(--primary-ink)!important}
       </div>
       <div class="search">
         <label class="label" for="publicSearch">기관명 검색 (중앙·지방 전체)</label>
-        <input id="publicSearch" type="search" placeholder="예: 인천국제공항공사, 인천교통공사, 한국전력" autocomplete="off" oninput="searchPublic(this.value)">
+        <input id="publicSearch" type="search" placeholder="예: 한국전력공사" autocomplete="off" oninput="searchPublic(this.value)">
       </div>
       <div id="publicSearchResults" class="search-results" aria-live="polite"></div>
 
@@ -1714,11 +1721,11 @@ body .chain>.chain-box{border:2px solid var(--primary-ink)!important}
       </div>
       <div class="search">
         <label class="label" for="jobSearch">직무 검색</label>
-        <input id="jobSearch" type="search" placeholder="예: 경영기획, HR, MD, QA/QC, 백엔드, 데이터·AI" autocomplete="off" oninput="searchJobs(this.value)">
+        <input id="jobSearch" type="search" placeholder="예: 경영기획, HR, MD" autocomplete="off" oninput="searchJobs(this.value)">
       </div>
       <div id="jobSearchResults" class="search-results" aria-live="polite"></div>
       <div class="step" id="jobGroupStep">
-        <div class="step-title"><span class="num">1</span><span class="js-job-groups">21</span>개 직무대영역 고르기 <button class="btn ghost" type="button" id="jobGroupToggle" aria-expanded="true" aria-controls="jobGroupGrid" onclick="toggleJobGroupFold()">접기</button></div>
+        <div class="step-title"><span class="num">1</span><span><span class="js-job-groups">21</span>개 직무대영역 고르기</span> <button class="btn ghost" type="button" id="jobGroupToggle" aria-expanded="true" aria-controls="jobGroupGrid" onclick="toggleJobGroupFold()" aria-label="접기">▲</button></div>
         <div id="jobGroupGrid" class="grid g3"></div>
       </div>
       <div id="jobCrumb" class="crumb hidden"></div>
@@ -2128,7 +2135,7 @@ function aiRoleHtml(job, d) {
   const cnt = function (z) { const o = { A: 0, B: 0, C: 0 }; z.split('').forEach(function (k) { o[k]++; }); return o; };
   const ce = cnt(d.e), cm = cnt(d.m);
   const rows = function (ts, z) { return '<div class="ai-rows">' + ts.map(function (t, i) { const m = AI_ZONE[z.charAt(i)]; return '<div><span class="zc ' + m[1] + '">' + m[0] + '</span><span>' + esc(t) + '</span></div>'; }).join('') + '</div>'; };
-  let h = '<details class="more ai-role"><summary><span>AI 시대 업무 지도</span><span class="muted small">신입 업무 ' + en.length + '개 중 AI 활용 ' + ce.A + '</span></summary><div class="in">';
+  let h = '<details class="more ai-role"><summary><span>AI 시대 업무 지도<span class="muted small" style="display:block;font-weight:400">신입 업무 ' + en.length + '개 중 AI 활용 ' + ce.A + '개</span></span></summary><div class="in">';
   h += '<p class="small ai-legend" style="margin:0 0 10px"><span class="zc zA">AI 활용</span> AI가 초안·처리 · <span class="zc zB">함께</span> AI 결과를 사람이 보정 · <span class="zc zC">지시·책임</span> 사람이 판단·책임</p>';
   h += '<p class="small muted" style="margin:0 0 6px">신입이 맡는 업무 ' + en.length + '개 중</p><div class="ai-bar" role="img" aria-label="신입 업무 구간: AI 활용 ' + ce.A + ', 함께 ' + ce.B + ', 지시·책임 ' + ce.C + '">';
   ['A', 'B', 'C'].forEach(function (k) { if (ce[k]) h += '<div class="' + AI_ZONE[k][1] + '" style="flex:' + ce[k] + '">' + AI_ZONE[k][0] + ' ' + ce[k] + '</div>'; });
@@ -2480,7 +2487,8 @@ function setIndustryGroupFold(fold) {
   if (!st || !bt) return;
   st.classList.toggle('folded', !!fold);
   bt.setAttribute('aria-expanded', fold ? 'false' : 'true');
-  bt.textContent = fold ? '펴기' : '접기';
+  bt.textContent = fold ? '▼' : '▲';
+  bt.setAttribute('aria-label', fold ? '펴기' : '접기');
 }
 function toggleIndustryGroupFold() { setIndustryGroupFold(!$('industryGroupStep').classList.contains('folded')); }
 function selectIndustryGroup(key, keepDetail) {
@@ -3566,7 +3574,8 @@ function setJobGroupFold(fold) {
   if (!st || !bt) return;
   st.classList.toggle('folded', !!fold);
   bt.setAttribute('aria-expanded', fold ? 'false' : 'true');
-  bt.textContent = fold ? '펴기' : '접기';
+  bt.textContent = fold ? '▼' : '▲';
+  bt.setAttribute('aria-label', fold ? '펴기' : '접기');
 }
 function toggleJobGroupFold() { setJobGroupFold(!$('jobGroupStep').classList.contains('folded')); }
 function selectJobGroup(no, keepDetail) {
